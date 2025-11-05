@@ -116,7 +116,8 @@ const Login = () => {
           <input
             type="email"
             placeholder="Email"
-            className="input input-sm outline-0 w-full"
+            required 
+            className="input input-sm validator outline-0 w-full"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             />
