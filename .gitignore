@@ -4,12 +4,27 @@
 .env.development
 .env.production
 
+# Node modules
+node_modules/
+client/node_modules/
+
+# Environment files
+.env
+client/.env
+
+# Build output
+client/build/
+dist/
+
+
 # Firebase configuration
 **/firebaseAdmin.js
 **/firebase.js
+**/serviceAccountKey.json
+
 
 # Dependencies
-/node_modules
+node_modules/
 /.pnp
 .pnp.js
 

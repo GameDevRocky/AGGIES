@@ -1,30 +1,41 @@
+// Import necessary React hooks for state management and lifecycle handling
 import { createContext, useContext, useState, useEffect } from "react";
+// Import axios for making HTTP requests
 import axios from "axios";
+// Import authentication context to access the current user
 import { useAuth } from "../context/AuthContext";
 
-
+// Custom hook to handle database-related operations
 export const useDB = () => {
-  const [loading, setLoading] = useState(false);
-  const {user} = useAuth();
+  const [loading, setLoading] = useState(false); // Track loading state
+  const { user } = useAuth(); // Access the authenticated user from context
 
+  // Function to fetch user data from the backend
   const getUserData = async () => {
-  if (!user) return {};
+    if (!user) return {}; // Return empty object if no user is logged in
 
-  setLoading(true);
-  try {
-    const token = await user.getIdToken();
-    const res = await axios.get("http://localhost:5000/api/db/getuserdata", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    return res.data;
-  } catch (err) {
-    console.error("Error fetching Firestore user data:", err);
-    return {};
-  } finally {
-    setLoading(false);
-  }
-};
+    setLoading(true); // Set loading state to true during the fetch process
+    try {
+      // Retrieve Firebase authentication token
+      const token = await user.getIdToken();
 
+      // Send GET request to backend with token in the Authorization header
+      const res = await axios.get("http://localhost:5000/api/db/getuserdata", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
 
-  return {loading, getUserData};
+      // Return fetched user data
+      return res.data;
+    } catch (err) {
+      // Log any errors encountered during the request
+      console.error("Error fetching Firestore user data:", err);
+      return {};
+    } finally {
+      // Reset loading state after the request completes
+      setLoading(false);
+    }
+  };
+
+  // Return loading state and function for use in components
+  return { loading, getUserData };
 };

@@ -1,17 +1,28 @@
+//react imports
 import { useEffect, useState } from "react";
+
+//Custom hook to get user credentials
 import { useAuth } from "../context/AuthContext";
+
+//Allows for routing 
 import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { Navigate } from "react-router-dom";
 
 const Login = () => {
+  // Gets user and other functions from custom hook
   const { user, loginWithEmail, loginWithGooglePopup } = useAuth();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  //navigation hook to navigate to different pages
   const nav = useNavigate();
 
+
+  //Handles logging in with email and password with error correction
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
@@ -21,27 +32,34 @@ const Login = () => {
       return;
     }
 
+    //Tries to verify user credentials through http request on server side
     try {
       setLoading(true);
-      const userCredential = await loginWithEmail(email, password);
 
+      //signs in through email and password using firebase auth
+      const userCredential = await loginWithEmail(email, password);
       const token = await userCredential.user.getIdToken();
+
+      //sends token to server for verification
       const res = await fetch("http://localhost:5000/api/auth/verifyToken", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token }),
       });
 
+      //if not verified
       if (!res.ok) {
         const text = await res.text();
         throw new Error(text || "Failed to verify token");
       }
 
       const data = await res.json();
-      console.log("User verified on backend:", data);
-      console.log("User logged in successfully!");
+      
       nav("/chat")
-    } catch (err) {
+
+    } 
+    //Checking different types of errors from fail verification or firebase errors
+    catch (err) {
       console.error(err);
       if (err.code === "auth/invalid-email") {
         setError("Please enter a valid email address.");
@@ -57,29 +75,35 @@ const Login = () => {
     }
   };
 
+  // Sign in via google sign in through firebase
   const handleGoogleLogin = async () => {
     setError("");
     try {
       setLoading(true);
+      //gets user
       const result = await loginWithGooglePopup();
       const user = result.user;
 
+      //verifies token from user via server
       const token = await user.getIdToken();
       const res = await fetch("http://localhost:5000/api/auth/verifyToken", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token }),
       });
-
+      //throws error if not veriefied
       if (!res.ok) {
         const text = await res.text();
         throw new Error(text || "Failed to verify token");
       }
-
+      //data from backend affirming verification
       const data = await res.json();
-      console.log("User verified on backend:", data);
+
+      //navigates to chat page
       nav("/chat")
-    } catch (err) {
+    } 
+    //outcomes for different errors
+    catch (err) {
       console.error(err);
       setError(err.message || "Google login failed");
     } finally {
@@ -88,11 +112,12 @@ const Login = () => {
   };
   
   
-
   return (
     <>
+    {/*Login Page*/} 
     {user && <Navigate to="/chat" />}
     <div className="w-full p-8 flex flex-col  items-center justify-center h-screen ">
+
       <form
         onSubmit={handleSubmit}
         className="form w-full flex flex-col gap-4 max-w-sm"
@@ -144,7 +169,7 @@ const Login = () => {
       <div className="divider text-sm ">OR</div>
       </form>
 
-
+      {/* Google Button */} 
       <button
         type="button"
         onClick={handleGoogleLogin}

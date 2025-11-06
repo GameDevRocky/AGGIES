@@ -1,9 +1,10 @@
 // client/src/context/AuthContext.jsx
+
+// Import necessary React hooks and context utilities
 import { createContext, useContext, useEffect, useState } from "react";
-import {
-  auth,
-  googleProvider
-} from "../firebase";
+// Import Firebase authentication and provider setup
+import { auth, googleProvider } from "../firebase";
+// Import Firebase Auth functions
 import {
   signInWithPopup,
   signInWithRedirect,
@@ -12,84 +13,100 @@ import {
   signOut,
   onAuthStateChanged
 } from "firebase/auth";
+// Import Axios for HTTP requests
 import axios from "axios";
 
+// Create a new authentication context
 const AuthContext = createContext();
 
+// AuthProvider wraps the entire app and manages authentication state
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(null); // Stores the currently authenticated user
+  const [loading, setLoading] = useState(true); // Indicates whether authentication data is still being loaded
 
+  // Fetch additional user data from the backend (e.g., Firestore data)
   const getUserData = async () => {
-  if (!user) return {};
+    if (!user) return {}; // If there's no user, return an empty object
 
-  setLoading(true);
-  try {
-    const token = await user.getIdToken();
-    const res = await axios.get("http://localhost:5000/api/db/getuserdata", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    return res.data;
-  } catch (err) {
-    console.error("Error fetching Firestore user data:", err);
-    return {};
-  } finally {
-    setLoading(false);
-  }
-};
+    setLoading(true);
+    try {
+      // Retrieve Firebase authentication token for secure requests
+      const token = await user.getIdToken();
+      // Send GET request to backend to fetch Firestore user data
+      const res = await axios.get("http://localhost:5000/api/db/getuserdata", {
+        headers: { Authorization: `Bearer ${token}` }, // Include token in headers
+      });
+      return res.data; // Return the user data received from the backend
+    } catch (err) {
+      console.error("Error fetching Firestore user data:", err);
+      return {}; // Return empty object on error
+    } finally {
+      setLoading(false); // Stop loading state regardless of success/failure
+    }
+  };
 
-
+  // useEffect sets up a listener for authentication state changes
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      if (!currentUser){
+      // If user logs out or is not authenticated
+      if (!currentUser) {
         setUser(null);
         setLoading(false);
         return;
       }
+
       setLoading(true);
       try {
+        // Get Firebase ID token to verify the user session with the backend
         const token = await currentUser.getIdToken();
+        // Verify the token with the backend API
         const res = await axios.get(
           `http://localhost:5000/api/db/verifyToken`,
           { headers: { Authorization: `Bearer ${token}` } }
         );
+        // Fetch and attach additional Firestore user data
         const userData = await getUserData();
         currentUser.data = userData;
-        setUser(currentUser);
+        setUser(currentUser); // Store updated user in state
       } catch (err) {
+        // If verification fails, still set the Firebase user
         setUser(currentUser);
       } finally {
-        setLoading(false);
+        setLoading(false); // End loading state
       }
     });
 
+    // Cleanup listener when component unmounts
     return () => unsubscribe();
   }, []);
 
-  const updateUser = async () =>{
-    if(!user){
-      return;
-    }
+  // Refresh user data from the backend and update local user object
+  const updateUser = async () => {
+    if (!user) return;
     user.data = await getUserData();
+  };
 
-  }
-
+  // Google authentication via popup
   const loginWithGooglePopup = async () => {
     return signInWithPopup(auth, googleProvider);
   };
 
+  // Email/password login
   const loginWithEmail = async (email, password) => {
     return signInWithEmailAndPassword(auth, email, password);
   };
 
+  // Email/password signup
   const signupWithEmail = async (email, password) => {
     return createUserWithEmailAndPassword(auth, email, password);
   };
 
+  // Log out user
   const logout = async () => {
     return signOut(auth);
   };
 
+  // Provide authentication state and functions to all components
   return (
     <AuthContext.Provider
       value={{
@@ -107,4 +124,5 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
+// Custom hook to easily access authentication context
 export const useAuth = () => useContext(AuthContext);
