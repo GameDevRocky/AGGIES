@@ -22,6 +22,7 @@ const AuthContext = createContext();
 // AuthProvider wraps the entire app and manages authentication state
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null); // Stores the currently authenticated user
+  const [user_context, setUserContext] = useState([]);
   const [loading, setLoading] = useState(true); // Indicates whether authentication data is still being loaded
 
   // Fetch additional user data from the backend (e.g., Firestore data)
@@ -36,6 +37,7 @@ export const AuthProvider = ({ children }) => {
       const res = await axios.get("http://localhost:5000/api/db/getuserdata", {
         headers: { Authorization: `Bearer ${token}` }, // Include token in headers
       });
+
       return res.data; // Return the user data received from the backend
     } catch (err) {
       console.error("Error fetching Firestore user data:", err);
@@ -44,6 +46,19 @@ export const AuthProvider = ({ children }) => {
       setLoading(false); // Stop loading state regardless of success/failure
     }
   };
+
+  const getUserContext = (data) => {
+  if (!data) return [];
+
+  return [
+    { text: `User first name: ${data.firstName || "Unknown"}` },
+    { text: `User last name: ${data.lastName || "Unknown"}` },
+    { text: `User email: ${data.email || "Unknown"}` },
+    { text: `User role: ${data.role || "User"}` },
+    { text: `User joined: ${data.createdAt ? new Date(data.createdAt).toLocaleDateString() : "Unknown"}` }
+  ];
+};
+
 
   // useEffect sets up a listener for authentication state changes
   useEffect(() => {
@@ -68,6 +83,8 @@ export const AuthProvider = ({ children }) => {
         const userData = await getUserData();
         currentUser.data = userData;
         setUser(currentUser); // Store updated user in state
+        const c = getUserContext(userData)
+        setUserContext(c);
       } catch (err) {
         // If verification fails, still set the Firebase user
         setUser(currentUser);
@@ -111,6 +128,7 @@ export const AuthProvider = ({ children }) => {
     <AuthContext.Provider
       value={{
         user,
+        user_context,
         updateUser,
         loading,
         loginWithGooglePopup,
