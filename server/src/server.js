@@ -19,6 +19,11 @@ app.use(cors());
 
 // Enable JSON parsing for incoming request bodies
 app.use(express.json());
+app.use((req, res, next) => {
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+  res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
+  next();
+});
 
 // Register route handlers with their corresponding API paths
 app.use("/api/auth", authRoutes);
