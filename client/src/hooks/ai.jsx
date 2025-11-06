@@ -23,7 +23,7 @@ export const useChat = () => {
     try {
       // Request user's chat history from the backend
       const res = await axios.post(
-        `http://localhost:5000/api/db/getchats`,
+        `${import.meta.env.VITE_API_BASE}/api/db/getchats`,
         {},
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -61,7 +61,7 @@ export const useChat = () => {
     try {
       // Send the user's message to AI endpoint
       const res = await axios.post(
-        "http://localhost:5000/api/ai/chat",
+        `${import.meta.env.VITE_API_BASE}/api/ai/chat`,
         { prompt: message},
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -109,7 +109,7 @@ export const useChat = () => {
     try {
       // Clear chats in the backend database
       const res = await axios.post(
-        "http://localhost:5000/api/db/clear",
+        `${import.meta.env.VITE_API_BASE}/api/db/clear`,
         {},
         { headers: { Authorization: `Bearer ${token}` } }
       );

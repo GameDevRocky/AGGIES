@@ -20,7 +20,7 @@ export const useDB = () => {
       const token = await user.getIdToken();
 
       // Send GET request to backend with token in the Authorization header
-      const res = await axios.get("http://localhost:5000/api/db/getuserdata", {
+      const res = await axios.get(`${import.meta.env.VITE_API_BASE}/api/db/getuserdata`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
