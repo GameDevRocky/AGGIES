@@ -23,7 +23,7 @@ export const useChat = () => {
     try {
       // Request user's chat history from the backend
       const res = await axios.post(
-        "http://localhost:5000/api/db/getchats",
+        `http://localhost:5000/api/db/getchats`,
         {},
         { headers: { Authorization: `Bearer ${token}` } }
       );
