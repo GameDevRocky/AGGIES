@@ -49,7 +49,7 @@ const SignUp = () => {
       const token = await userCredential.user.getIdToken();
 
       //Makes a post request to server sending name content while verifying token in server
-      const res = await fetch("http://localhost:5000/api/auth/verifyToken", {
+      const res = await fetch(`${import.meta.env.VITE_API_BASE}/api/auth/verifyToken`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token, firstName, lastName }),
@@ -96,7 +96,7 @@ const SignUp = () => {
         const token = await user.getIdToken();
 
         //makes a post request to server verifying token from signed up user
-        const res = await fetch("http://localhost:5000/api/auth/verifyToken", {
+        const res = await fetch(`${import.meta.env.VITE_API_BASE}/api/auth/verifyToken`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ token }),
@@ -214,7 +214,7 @@ const SignUp = () => {
         type="button"
         onClick={handleGoogleLogin}
         disabled={loading}
-        className="btn btn-sm p-4 w-full bg-white text-black border border-[#e5e5e5] flex items-center gap-2 disabled:opacity-50"
+        className="btn btn-sm  p-4 w-full bg-white text-black border border-[#e5e5e5] flex items-center gap-2 disabled:opacity-50"
       >
         <svg
           aria-label="Google logo"

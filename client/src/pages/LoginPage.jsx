@@ -41,7 +41,7 @@ const Login = () => {
       const token = await userCredential.user.getIdToken();
 
       //sends token to server for verification
-      const res = await fetch("http://localhost:5000/api/auth/verifyToken", {
+      const res = await fetch(`${import.meta.env.VITE_API_BASE}/api/auth/verifyToken`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token }),
@@ -86,7 +86,7 @@ const Login = () => {
 
       //verifies token from user via server
       const token = await user.getIdToken();
-      const res = await fetch("http://localhost:5000/api/auth/verifyToken", {
+      const res = await fetch(`${import.meta.env.VITE_API_BASE}api/auth/verifyToken`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token }),

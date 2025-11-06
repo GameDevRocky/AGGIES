@@ -34,7 +34,7 @@ export const AuthProvider = ({ children }) => {
       // Retrieve Firebase authentication token for secure requests
       const token = await user.getIdToken();
       // Send GET request to backend to fetch Firestore user data
-      const res = await axios.get("http://localhost:5000/api/db/getuserdata", {
+      const res = await axios.get(`${import.meta.env.VITE_API_BASE}/api/db/getuserdata`, {
         headers: { Authorization: `Bearer ${token}` }, // Include token in headers
       });
 
@@ -76,7 +76,7 @@ export const AuthProvider = ({ children }) => {
         const token = await currentUser.getIdToken();
         // Verify the token with the backend API
         const res = await axios.get(
-          `http://localhost:5000/api/db/verifyToken`,
+          `${import.meta.env.VITE_API_BASE}/api/db/verifyToken`,
           { headers: { Authorization: `Bearer ${token}` } }
         );
         // Fetch and attach additional Firestore user data
