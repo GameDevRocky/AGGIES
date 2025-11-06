@@ -18,7 +18,6 @@ dist/
 
 
 # Firebase configuration
-**/firebaseAdmin.js
 **/firebase.js
 **/serviceAccountKey.json
 
