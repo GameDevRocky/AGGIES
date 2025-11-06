@@ -22,19 +22,14 @@ const SignUp = () => {
     e.preventDefault();
     setError("");
 
-    // 1️⃣ Validate all fields
     if (!firstName || !lastName || !email || !password || !confirmPassword) {
       setError("Please fill out all fields.");
       return;
     }
-
-    // 2️⃣ Validate password length
     if (password.length < 6) {
       setError("Password must be at least 6 characters long.");
       return;
     }
-
-    // 3️⃣ Validate password match
     if (password !== confirmPassword) {
       setError("Passwords do not match.");
       return;
@@ -45,7 +40,6 @@ const SignUp = () => {
       const userCredential = await signupWithEmail(email, password);
       const token = await userCredential.user.getIdToken();
 
-    // Send token + user info to backend
     const res = await fetch("http://localhost:5000/api/auth/verifyToken", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -77,18 +71,13 @@ const SignUp = () => {
     }
   };
 
-  // Handle Google login
   const handleGoogleLogin = async () => {
     setError("");
     try {
       setLoading(true);
       const result = await loginWithGooglePopup();
       const user = result.user;
-
-      // Get ID token
       const token = await user.getIdToken();
-
-      // Send to backend
       const res = await fetch("http://localhost:5000/api/auth/verifyToken", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -200,7 +189,7 @@ const SignUp = () => {
         type="button"
         onClick={handleGoogleLogin}
         disabled={loading}
-        className="btn btn-sm p-4 bg-white text-black border border-[#e5e5e5] flex items-center gap-2 disabled:opacity-50"
+        className="btn btn-sm p-4 w-full bg-white text-black border border-[#e5e5e5] flex items-center gap-2 disabled:opacity-50"
       >
         <svg
           aria-label="Google logo"

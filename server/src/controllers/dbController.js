@@ -41,19 +41,15 @@ export const addMessageToChat = async (uid, role, text, maxMessages = 10) => {
 
   await docRef.update({ chats }); 
 };
-// Clears all chats for a given user by ID
+
 export const clearChats = async (id) => {
   const docRef = db.collection('users').doc(id);
   const doc = await docRef.get();
-
   if (!doc.exists) return null;
-
-  // Set chats to an empty array
   await docRef.update({ chats: [] });
   return true;
 };
 
-// Express handler to clear chats for the authenticated user
 export const clear = async (req, res) => {
   const user = req.user;
   if (!user) return res.status(401).json({ error: "Unauthorized" });
@@ -68,12 +64,26 @@ export const clear = async (req, res) => {
 };
 
 
+export const getUserRoute = async (req, res) => {
+  const user = req.user;
+  if (!user) return res.status(401).json({ error: "Unauthorized" });
+  try {
+    const uid  = user.uid;
+    const userData = await getUserById(uid);
+    if (!userData) return res.status(404).json({ error: "User not found" });
+    res.status(200).json(userData);
+  } catch (err) {
+    console.error("Error fetching user:", err);
+    res.status(500).json({ error: "Failed to fetch user" });
+  }
+};
+
+
 export const getUserById = async (id) => {
-  const docRef = db.collection('users').doc(id);
+  const docRef = db.collection("users").doc(id);
   const doc = await docRef.get();
 
   if (!doc.exists) return null;
-
   return { id: doc.id, ...doc.data() };
 };
 

@@ -10,7 +10,7 @@ import { RiChatNewFill } from "react-icons/ri";
 
 const Chat = () => {
   const [message, setMessage] = useState("");
-  const { chats, loading, sendMessage, startConversation, clearChats } = useChat();
+  const { chats, loading, sendMessage, startConversation, clearChats, loadChats } = useChat();
   const chatEndRef = useRef(null);
 
   const handleSend = async (e) => {
@@ -23,13 +23,12 @@ const Chat = () => {
   const handleNewConversation = async (e) =>{
     e.preventDefault();
     await clearChats();
-    await startConversation();
     }
 
   useEffect(() =>{
     const helper = async () =>{
-      await startConversation();
-    }
+      await loadChats();
+      }
     helper();
   }, [])
 
@@ -39,8 +38,7 @@ const Chat = () => {
 
   return (
     <div className="w-full h-screen flex flex-col relative">
-      {/* CHAT MESSAGES */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 overflow-y-auto p-4 space-y-4 md:px-32 ">
         { chats && chats.map((chat, index) => (
           <div
             key={index}

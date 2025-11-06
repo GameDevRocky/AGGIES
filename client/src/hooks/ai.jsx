@@ -5,27 +5,15 @@ import { useAuth } from "../context/AuthContext";
 
 export const useChat = () => {
   const [loading, setLoading] = useState(false);
-  const auth = useAuth();
+  const {user, updateUser} = useAuth();
   const [chats, setChats] = useState([]);
 
-  useEffect(() =>{
-    const helper = async () =>{
-      const res = await loadChats();
-      if (!res){
-        console.error("Couldn't get chats from loadChats");
-        return
-      }
-      setChats(res.chats);
-    }
-    helper();
-  },[auth.user])
-
    const loadChats = async () =>{
-    if(!auth.user){
+    if(!user){
       console.error("no logged in user when loading chats");
       return;
     }
-    const token = await auth.user.getIdToken();
+    const token = await user.getIdToken();
     setLoading(true);
 
     try {
@@ -34,24 +22,27 @@ export const useChat = () => {
           {},
         { headers: { Authorization: `Bearer ${token}` } }
       );
+      setChats(res.data.chats);
+      if (res?.data?.chats?.length === 0){
+        startConversation();
+      }
       return res.data;
     } catch (err) {
-      console.error("Error sending message:", err);
+      console.error("Error loading chats:", err);
+      startConversation();
     } finally {
       setLoading(false);
     }
-
-
   }
 
   const sendMessage = async (message) => {
-    if (!auth.user) {
+    if (!user) {
       console.error("No logged-in user");
       return;
     }
     const user_chat = {role: "user", text: message};
     setChats((prevChats) => [...(prevChats || []), user_chat]);
-    const token = await auth.user.getIdToken();
+    const token = await user.getIdToken();
     setLoading(true);
     
 
@@ -74,47 +65,29 @@ export const useChat = () => {
     }
   };
 
-  const startConversation = async () =>{
-    if (!auth.user) {
+  const startConversation = () =>{
+    if (!user ) {
       console.error("No logged-in user");
       return;
     }
-    if (!chats || chats.length === 0) {
-  return; // no chats to process
-}
 
-    const token = await auth.user.getIdToken();
     setLoading(true);
-
-    try {
-      const res = await axios.post(
-        "http://localhost:5000/api/ai/chat",
-        { prompt: "$InitializeConversation$" },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-
-      
-      const ai_chat = {role: "ai", text: res.data.text};
-      setChats((prevChats) => [...(prevChats || []), ai_chat]);
-
-      return res.data;
-    } catch (err) {
-      console.error("Error starting conve:", err);
-    } finally {
-      setLoading(false);
-    }
+    const message = `Hey, how can I help you today?`
+    const ai_chat = {role: "ai", text: message};
+    setChats([ai_chat]);
+    setLoading(false);
   };
 
   const clearChats = async () =>{
-    if (!auth.user) {
+    if (!user) {
       console.error("No logged-in user");
       return;
     }
     if (!chats || chats.length === 0) {
-      return; // no chats to process
+      return;
     }
 
-    const token = await auth.user.getIdToken();
+    const token = await user.getIdToken();
     setLoading(true);
 
     try {
@@ -124,7 +97,7 @@ export const useChat = () => {
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
-      setChats([]);
+      startConversation();
       return res.data;
     } catch (err) {
       console.error("Error clearing chat data:", err);
@@ -134,5 +107,5 @@ export const useChat = () => {
 
   }
 
-  return { startConversation, sendMessage, loading, chats, clearChats};
+  return { startConversation, sendMessage, loading, chats, clearChats, loadChats};
 };

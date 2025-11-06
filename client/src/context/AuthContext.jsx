@@ -12,6 +12,7 @@ import {
   signOut,
   onAuthStateChanged
 } from "firebase/auth";
+import axios from "axios";
 
 const AuthContext = createContext();
 
@@ -19,31 +20,72 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Listen to Firebase auth state
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      setLoading(false);
+  const getUserData = async () => {
+  if (!user) return {};
+
+  setLoading(true);
+  try {
+    const token = await user.getIdToken();
+    const res = await axios.get("http://localhost:5000/api/db/getuserdata", {
+      headers: { Authorization: `Bearer ${token}` },
     });
+    return res.data;
+  } catch (err) {
+    console.error("Error fetching Firestore user data:", err);
+    return {};
+  } finally {
+    setLoading(false);
+  }
+};
+
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      if (!currentUser){
+        setUser(null);
+        setLoading(false);
+        return;
+      }
+      setLoading(true);
+      try {
+        const token = await currentUser.getIdToken();
+        const res = await axios.get(
+          `http://localhost:5000/api/db/verifyToken`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        const userData = await getUserData();
+        currentUser.data = userData;
+        setUser(currentUser);
+      } catch (err) {
+        setUser(currentUser);
+      } finally {
+        setLoading(false);
+      }
+    });
+
     return () => unsubscribe();
   }, []);
 
-  // Google Popup login
+  const updateUser = async () =>{
+    if(!user){
+      return;
+    }
+    user.data = await getUserData();
+
+  }
+
   const loginWithGooglePopup = async () => {
     return signInWithPopup(auth, googleProvider);
   };
 
-  // Email/Password login
   const loginWithEmail = async (email, password) => {
     return signInWithEmailAndPassword(auth, email, password);
   };
 
-  // Email/Password signup
   const signupWithEmail = async (email, password) => {
     return createUserWithEmailAndPassword(auth, email, password);
   };
 
-  // Logout
   const logout = async () => {
     return signOut(auth);
   };
@@ -52,6 +94,7 @@ export const AuthProvider = ({ children }) => {
     <AuthContext.Provider
       value={{
         user,
+        updateUser,
         loading,
         loginWithGooglePopup,
         loginWithEmail,

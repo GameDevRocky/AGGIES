@@ -1,4 +1,3 @@
-// ** 1. ADD NEW SDK IMPORT **
 import 'dotenv/config';
 import { GoogleGenAI } from '@google/genai'; 
 
@@ -29,7 +28,7 @@ export const sendMessage = async (req, res) => {
 
     let conversationHistory = await getUserChats(req.user.uid) || [];
     const contentsPayload = historyToContent(conversationHistory);
-
+    
     contentsPayload.push({
         role: 'user', 
         parts: [{ text: userQuery }] 
@@ -48,8 +47,6 @@ export const sendMessage = async (req, res) => {
             }
         });
 
-        // --- 5. SDK Response Processing (Simplified) ---
-        // SDK handles checking for successful API communication
         const generatedText = response.text;
         
         if (!generatedText) {
@@ -69,17 +66,15 @@ export const sendMessage = async (req, res) => {
                 .filter(source => source.uri && source.title); 
         }
 
-        // Save the AI response to the database
         addMessageToChat(req.user.uid, "ai", generatedText);
         
         return res.status(200).json({ 
-            text: generatedText, // Now contains raw Markdown
+            text: generatedText, 
             sources: sources 
         });
 
     } catch (error) {
         console.error("Gemini API SDK Error:", error.message);
-        // The SDK error handling is often more informative
         return res.status(500).json({ 
             error: `Internal Server Error: ${error.message}` 
         });
