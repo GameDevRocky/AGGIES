@@ -8,7 +8,7 @@ import { useAuth } from "../context/AuthContext";
 // Custom hook to handle chat functionality
 export const useChat = () => {
   const [loading, setLoading] = useState(false); // Tracks whether a chat operation is in progress
-  const { user, updateUser } = useAuth(); // Get the authenticated user and updater from context
+  const { user, user_context } = useAuth(); // Get the authenticated user and updater from context
   const [chats, setChats] = useState([]); // Store chat history locally
 
   // Function to load chat history from the backend
@@ -58,12 +58,11 @@ export const useChat = () => {
     setChats((prevChats) => [...(prevChats || []), user_chat]);
     const token = await user.getIdToken();
     setLoading(true);
-
     try {
       // Send the user's message to AI endpoint
       const res = await axios.post(
         "http://localhost:5000/api/ai/chat",
-        { prompt: message },
+        { prompt: message},
         { headers: { Authorization: `Bearer ${token}` } }
       );
 

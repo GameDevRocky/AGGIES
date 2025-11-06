@@ -5,7 +5,7 @@ import { GoogleGenAI } from '@google/genai';
 
 // Import system instruction configuration and database helper functions
 import { SystemInstruction } from "../config/modelParameters.js";
-import { addMessageToChat, getUserChats } from "./dbController.js";
+import { addMessageToChat, getUserById, getUserChats } from "./dbController.js";
 
 // Initialize the Gemini AI client using the API key from environment variables
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
@@ -29,7 +29,9 @@ const historyToContent = (history) => {
 export const sendMessage = async (req, res) => {
     // Extract the user prompt from the request body
     const userQuery = req.body?.prompt;
-    
+    const user_context = req.user_context;
+    console.log(user_context)
+
     // Validate the input — ensure a prompt was provided
     if (!userQuery) {
         return res.status(400).json({ 
@@ -50,14 +52,14 @@ export const sendMessage = async (req, res) => {
     
     // Store the new user message in the database
     addMessageToChat(req.user.uid, "user", userQuery);
-
+    const system_context = [...user_context || [] , ...SystemInstruction.parts]
     try {
         // Send the conversation history and new prompt to the Gemini model
         const response = await ai.models.generateContent({
             model: MODEL_NAME,
             contents: contentsPayload, 
             config: {
-                systemInstruction: SystemInstruction, // Contextual instructions for the model
+                systemInstruction: system_context, // Contextual instructions for the model
                 maxOutputTokens: 200, // Limit the output length
                 tools: [{ googleSearch: {} }], // Enable optional Google Search tool
             }
