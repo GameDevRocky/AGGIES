@@ -18,8 +18,8 @@ import dbRoutes from "./routes/dbRoutes.js";
 const allowedOrigins = [
     'http://localhost:5173',
     'https://besmartvercel-6yg3k1zq5-gamedevrockys-projects.vercel.app',
-    'https://be-smart-hackathon-git-server-hosting-gamedevrockys-projects.vercel.app/chat',
-    'https://be-smart-hackathon-git-main-gamedevrockys-projects.vercel.app/chat'
+    'https://be-smart-hackathon-git-server-hosting-gamedevrockys-projects.vercel.app',
+    'https://be-smart-hackathon-git-main-gamedevrockys-projects.vercel.app'
 ];
 
 // Create a new Express application instance
@@ -57,7 +57,7 @@ app.use("/api/ai", aiRoutes);
 app.use("/api/db", dbRoutes);
 
 // Start the Express server
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 
 
 app.listen(PORT, () => {
