@@ -16,10 +16,8 @@ import dbRoutes from "./routes/dbRoutes.js";
 // When deployed, your frontend will have a different domain (e.g., https://my-frontend-domain.com).
 // For testing local client against Cloud Run, we must include the local client's origin.
 const allowedOrigins = [
-    'http://localhost:5173', // ⬅️ THIS IS THE CRITICAL CHANGE FOR YOUR ISSUE
-    'https://besmartvercel-6yg3k1zq5-gamedevrockys-projects.vercel.app', // Add your Vercel domain
-    // Add your production frontend URL here when you deploy your client:
-    // 'https://your-deployed-frontend-url.com' 
+    'http://localhost:5173',
+    'https://besmartvercel-6yg3k1zq5-gamedevrockys-projects.vercel.app',
 ];
 
 // Create a new Express application instance
