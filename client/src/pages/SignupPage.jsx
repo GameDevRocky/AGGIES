@@ -214,7 +214,7 @@ const SignUp = () => {
         type="button"
         onClick={handleGoogleLogin}
         disabled={loading}
-        className="btn btn-sm  p-4 w-full bg-white text-black border border-[#e5e5e5] flex items-center gap-2 disabled:opacity-50"
+        className="btn btn-sm  p-4 bg-white text-black border border-[#e5e5e5] flex items-center gap-2 disabled:opacity-50"
       >
         <svg
           aria-label="Google logo"
