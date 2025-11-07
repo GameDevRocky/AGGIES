@@ -43,13 +43,13 @@ app.use(cors({
 // Enable JSON parsing for incoming request bodies
 app.use(express.json());
 
-// These headers are typically for securing embedded content and shouldn't impact basic API calls,
-// but they can remain if required for other features.
-app.use((req, res, next) => {
-  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
-  res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
-  next();
-});
+// // These headers are typically for securing embedded content and shouldn't impact basic API calls,
+// // but they can remain if required for other features.
+// app.use((req, res, next) => {
+//   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+//   res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
+//   next();
+// });
 
 // Register route handlers with their corresponding API paths
 app.use("/api/auth", authRoutes);
