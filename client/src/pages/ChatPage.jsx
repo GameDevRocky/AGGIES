@@ -101,22 +101,30 @@ const Chat = () => {
           <FaPlus className="" />
           {/* This just allows for the text area to scale correctly */} 
           <textarea
-            value={message}
-            onChange={(e) => {
-              setMessage(e.target.value);
-              const el = e.target;
-              el.style.height = "auto";
-              el.style.height = Math.min(el.scrollHeight, 96) + "px";
-            }}
-            placeholder="Type your message..."
-            ref={(el) => {
-              if (el) {
-                el.style.height = "12px";
-                el.style.height = Math.min(el.scrollHeight, 96) + "px";
-              }
-            }}
-            className="w-full resize-none outline-none textarea-sm textarea-ghost min-h-4 h-4 max-h-24 overflow-y-auto leading-tight"
-          />
+  value={message}
+  onChange={(e) => {
+    setMessage(e.target.value);
+    const el = e.target;
+    el.style.height = "auto";
+    el.style.height = Math.min(el.scrollHeight, 96) + "px";
+  }}
+  onKeyDown={(e) => {
+    // If Enter is pressed without Shift, send the message
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault(); // Prevent newline
+      handleSend(e);
+    }
+  }}
+  placeholder="Type your message..."
+  ref={(el) => {
+    if (el) {
+      el.style.height = "12px";
+      el.style.height = Math.min(el.scrollHeight, 96) + "px";
+    }
+  }}
+  className="w-full resize-none outline-none textarea-sm textarea-ghost min-h-4 h-4 max-h-24 overflow-y-auto leading-tight"
+/>
+
           <button
             type="submit"
             disabled={loading}
