@@ -1,29 +1,40 @@
-// Import dotenv to load environment variables from a .env file
 import dotenv from "dotenv";
-dotenv.config(); // Initialize dotenv configuration
+dotenv.config();
 
-// Import necessary modules for building the Express server
 import express from "express";
 import cors from "cors";
 
-// Import route handlers for authentication, AI, and database operations
 import authRoutes from "./routes/authRoutes.js";
 import aiRoutes from "./routes/aiRoutes.js";
 import dbRoutes from "./routes/dbRoutes.js";
 
-// Create a new Express application instance
 const app = express();
 
-// Enable Cross-Origin Resource Sharing (CORS) to allow requests from other domains
-app.use(cors());
+// CORS configuration
+app.use(cors({
+    origin: "*", // React dev server
+    credentials: true                // Needed if sending cookies or auth headers
+}));
 
-// Enable JSON parsing for incoming request bodies
 app.use(express.json());
 
-// Register route handlers with their corresponding API paths
+// COOP/COEP headers
+app.use((req, res, next) => {
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+    res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
+    next();
+});
+
+// Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/ai", aiRoutes);
 app.use("/api/db", dbRoutes);
 
-// Start the Express server on port 5000 and log a confirmation message
-app.listen(5000, () => console.log("Server running on port 5000"));
+// Start server
+const PORT = process.env.PORT || 8080;
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+    if (process.env.NODE_ENV !== 'production' && PORT === 8080) {
+        console.log("Listening locally on 5000");
+    }
+});

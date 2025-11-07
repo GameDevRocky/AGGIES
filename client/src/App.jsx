@@ -8,6 +8,7 @@ function App() {
   return (
       <Router>
         <Routes>
+          <Route path="/" element={<SignUp />} />
           <Route path="/signup" element={<SignUp />} />
           <Route path="/login" element={<Login />} />
           <Route path="/chat" element={ <ProtectedRoute> <Chat/> </ProtectedRoute>}/>

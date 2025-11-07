@@ -5,6 +5,6 @@ const router = express.Router();
 
 router.post("/getchats", authenticateUser, loadUserChats);
 router.post("/clear", authenticateUser, clear);
-router.get("/getuserdata", authenticateUser, getUserRoute);
+router.post("/getuserdata", authenticateUser, getUserRoute);
 
 export default router;
