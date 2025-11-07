@@ -75,8 +75,9 @@ export const AuthProvider = ({ children }) => {
         // Get Firebase ID token to verify the user session with the backend
         const token = await currentUser.getIdToken();
         // Verify the token with the backend API
-        const res = await axios.get(
+        const res = await axios.post(
           `${import.meta.env.VITE_API_BASE}/api/db/verifyToken`,
+          {},
           { headers: { Authorization: `Bearer ${token}` } }
         );
         // Fetch and attach additional Firestore user data
