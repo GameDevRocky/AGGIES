@@ -30,5 +30,15 @@ app.use("/api/auth", authRoutes);
 app.use("/api/ai", aiRoutes);
 app.use("/api/db", dbRoutes);
 
-// Start the Express server on port 5000 and log a confirmation message
-app.listen(5000, () => console.log("Server running on port 5000"));
+// Start the Express server
+// Cloud Run automatically sets the PORT environment variable.
+// Your application MUST listen on this port. The default is 8080.
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+    // Optional: Log a message specific to the environment
+    if (process.env.NODE_ENV !== 'production' && PORT === 5000) {
+        console.log("Listening locally on 5000");
+    }
+});
