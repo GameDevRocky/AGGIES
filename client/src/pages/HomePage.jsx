@@ -2,9 +2,11 @@ import React, { useEffect } from "react";
 import { FaUtensils, FaHandsHelping, FaMapMarkedAlt } from "react-icons/fa";
 import Navbar from "../components/Navbar";
 import { useAuth } from "../context/AuthContext";
+import { Navigate, useNavigate } from "react-router-dom";
 
 const Home = () => {
   const { user } = useAuth();
+  const nav = useNavigate();
 
   return (
     <>
@@ -34,7 +36,7 @@ const Home = () => {
               restaurants, groceries, and food drives—funded by corporate
               partners who care. Together, we’re closing the hunger gap.
             </p>
-            <button className="btn btn-primary btn-wide">
+            <button onClick={() => nav("/producers") } className="btn btn-primary btn-wide">
               Find Food Near You
             </button>
           </div>
@@ -97,25 +99,26 @@ const Home = () => {
       </div>
 
       {/* Call to Action */}
-      <div className="hero bg-base-100 py-20">
-        <div className="hero-content text-center">
-          <div className="max-w-md">
-            <h2 className="text-4xl font-bold text-primary mb-4">
-              Join the Movement
-            </h2>
-            <p className="text-lg mb-6">
-              Whether you need assistance or want to make a difference, we’re
-              here to build stronger, more connected communities together.
-            </p>
-            <div className="flex flex-col md:flex-row gap-4 justify-center">
-              <button className="btn btn-primary btn-wide">Get Help</button>
-              <button className="btn btn-outline btn-success btn-wide">
-                Partner With Us
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+      <div className="hero from-base-200 to-base-100 py-24 px-6">
+  <div className="hero-content text-center flex flex-col items-center max-w-2xl justify-center">
+    <h2 className="text-5xl font-extrabold text-primary mb-6">
+      Join the Movement
+    </h2>
+    <p className="text-lg text-base-content/80 mb-10 leading-relaxed">
+      Whether you need assistance or want to make a difference, we’re here to
+      build stronger, more connected communities together.
+    </p>
+    <div className="flex flex-col sm:flex-row gap-4 justify-center w-full items-center">
+      <button className="btn btn-primary btn-wide shadow-md hover:shadow-lg transition-all duration-200">
+        Get Help
+      </button>
+      <button className="btn btn-outline btn-success text-primary btn-wide shadow-md hover:shadow-lg transition-all duration-200">
+        Partner With Us
+      </button>
+    </div>
+  </div>
+</div>
+
 
       {/* Footer */}
       <footer className="footer footer-center bg-neutral text-neutral-content p-6">
