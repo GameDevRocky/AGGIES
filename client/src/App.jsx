@@ -5,19 +5,43 @@ import Chat from "./pages/ChatPage";
 import ProtectedRoute from "./context/ProtectedRoute";
 import ClientHomePage from "./pages/Client";
 import ProviderDetailsPage from "./pages/ProviderDetailsPage";
+import Home from "./pages/HomePage";
 
 function App() {
   return (
-      <Router>
-        <Routes>
-          <Route path="/" element={<SignUp />} />
-          <Route path="/signup" element={<SignUp />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/chat" element={ <ProtectedRoute> <Chat/> </ProtectedRoute>}/>
-          <Route path="/home" element={<ProtectedRoute><ClientHomePage /></ProtectedRoute>} />
-          <Route path="/provider/:id" element={<ProtectedRoute><ProviderDetailsPage/></ProtectedRoute>}/>
-        </Routes>
-      </Router>
+    <Router>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/home" element={<Home />} />
+        <Route path="/signup" element={<SignUp />} />
+        <Route path="/login" element={<Login />} />
+        <Route
+          path="/chat"
+          element={
+            <ProtectedRoute>
+              {" "}
+              <Chat />{" "}
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/producers"
+          element={
+            <ProtectedRoute>
+              <ClientHomePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/provider/:id"
+          element={
+            <ProtectedRoute>
+              <ProviderDetailsPage />
+            </ProtectedRoute>
+          }
+        />
+      </Routes>
+    </Router>
   );
 }
 
