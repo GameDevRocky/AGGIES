@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "title": "TEAM Turkey Giveaway + Free Dental for Kids",
+    "date": "Sunday, Nov 16 • 2:00 PM",
+    "location": "Empire Dental Group, Greensboro, NC",
+    "category": "Food Giveaway",
+    "description": "Join our community event featuring free hot food, dental cleanings for kids, and family fun.",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 2,
+    "title": "Greensboro Urban Ministry Meal Service",
+    "date": "Friday, Nov 22 • 12:00 PM",
+    "location": "305 W Gate City Blvd, Greensboro, NC",
+    "category": "Community Meals",
+    "description": "Come enjoy a free warm meal prepared by local volunteers.",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 3,
+    "title": "Out of the Garden Project Fresh Food Drive",
+    "date": "Saturday, Dec 2 • 10:00 AM",
+    "location": "3707-D Alliance Dr, Greensboro, NC",
+    "category": "Food Drives",
+    "description": "Free boxes of produce and pantry staples for Guilford County families.",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 4,
+    "title": "Corner Farmers Market - Free Tasting Day",
+    "date": "Sunday, Nov 24 • 9:00 AM",
+    "location": "2200 Walker Ave, Greensboro, NC",
+    "category": "Farmers Markets",
+    "description": "Local farmers offering free tastings and nutrition workshops for families.",
+    "image": "/images/image.png"
+  }
+]

@@ -58,7 +58,7 @@ const SignUp = () => {
         }
       );
 
-      nav("/chat");
+      nav("/producers");
     } catch (err) {
       console.log(err);
       if (err.code === "auth/email-already-in-use") {
@@ -96,7 +96,7 @@ const SignUp = () => {
       );
 
       console.log("User verified on backend:", res.data);
-      nav("/chat");
+      nav("/producers");
     } catch (err) {
       console.error(err);
       setError(err.message || "Google login failed");

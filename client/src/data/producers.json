@@ -1,0 +1,98 @@
+[
+  {
+    "id": 1,
+    "name": "Out of the Garden Project",
+    "category": "Food Bank",
+    "foodType": "Healthy",
+    "location": "300 NC-68, Greensboro, NC 27409",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 2,
+    "name": "Second Harvest Food Bank of NWNC",
+    "category": "Food Bank",
+    "foodType": "Groceries",
+    "location": "Greensboro, NC",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 3,
+    "name": "Greensboro Urban Ministry",
+    "category": "Community Kitchen",
+    "foodType": "Prepared Meals",
+    "location": "305 W Gate City Blvd, Greensboro, NC",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 4,
+    "name": "Fresh Local Market",
+    "category": "Restaurant",
+    "foodType": "Healthy",
+    "location": "Elm St, Greensboro, NC",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 5,
+    "name": "Backpack Beginnings",
+    "category": "Nonprofit",
+    "foodType": "Groceries",
+    "location": "3707-D Alliance Dr, Greensboro, NC",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 6,
+    "name": "Westerwood Tavern Meals Program",
+    "category": "Community Kitchen",
+    "foodType": "Prepared Meals",
+    "location": "508 Guilford Ave, Greensboro, NC",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 7,
+    "name": "The Corner Farmers Market",
+    "category": "Farmers Market",
+    "foodType": "Healthy",
+    "location": "2200 Walker Ave, Greensboro, NC",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 8,
+    "name": "Deep Roots Market",
+    "category": "Grocery Store",
+    "foodType": "Organic",
+    "location": "600 N Eugene St, Greensboro, NC",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 9,
+    "name": "Mustard Seed Community Health",
+    "category": "Health Center",
+    "foodType": "Healthy",
+    "location": "238 S English St, Greensboro, NC",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 10,
+    "name": "Feeding the 5000 Ministry",
+    "category": "Community Kitchen",
+    "foodType": "Prepared Meals",
+    "location": "1400 W Vandalia Rd, Greensboro, NC",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 11,
+    "name": "Food Lion Community Outreach",
+    "category": "Grocery Store",
+    "foodType": "Groceries",
+    "location": "Friendly Center, Greensboro, NC",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 12,
+    "name": "Tiny House Community Development",
+    "category": "Nonprofit",
+    "foodType": "Prepared Meals",
+    "location": "1310 W Gate City Blvd, Greensboro, NC",
+    "image": "/images/image.png"
+  }
+]
