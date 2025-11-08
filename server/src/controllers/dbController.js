@@ -142,7 +142,6 @@ export const getProducers = async (req, res) => {
         category: entry.data().category
       })
     });
-    console.log(producers)
     res.status(200).json({ producers: producers });
   } catch (err) {
     console.error("Error in getProducers:", err);

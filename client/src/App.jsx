@@ -4,7 +4,7 @@ import Login from "./pages/LoginPage";
 import Chat from "./pages/ChatPage";
 import ProtectedRoute from "./context/ProtectedRoute";
 import ClientHomePage from "./pages/Client";
-import ProviderDetailsPage from "./pages/ProviderDetailsPage";
+import ProducerDetailsPage from "./pages/ProducerDetailsPage";
 import Home from "./pages/HomePage";
 
 function App() {
@@ -36,7 +36,7 @@ function App() {
           path="/producers/:id"
           element={
             <ProtectedRoute>
-              <ProviderDetailsPage />
+              <ProducerDetailsPage />
             </ProtectedRoute>
           }
         />
