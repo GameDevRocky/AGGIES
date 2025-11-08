@@ -1,35 +1,47 @@
-// src/pages/ClientHomePage.jsx
 import { useState, useEffect, useMemo } from "react";
-import ProviderCard from "../components/ProviderCard";
+import ProducerCard from "../components/ProducerCard";
 import FilterBar from "../components/FilterBar";
-import providersData from "../data/providers.json";
 import { useAuth } from "../context/AuthContext";
 import { FaSearch, FaMapMarkerAlt } from "react-icons/fa";
+import { useDB } from "../hooks/db";
 
 const ClientHomePage = () => {
-  const [providers, setProviders] = useState([]);
   const [selectedFilter, setSelectedFilter] = useState("All");
   const [searchTerm, setSearchTerm] = useState("");
   const { user } = useAuth();
+  const { producers } = useDB();
 
   useEffect(() => {
-    setProviders(providersData);
-  }, []);
+    console.log("Loaded producers:", producers);
+  }, [producers]);
 
-  const filteredProviders = useMemo(() => {
-    return providers.filter((p) => {
+  const filteredProducers = useMemo(() => {
+    if (!Array.isArray(producers) || producers.length === 0) return [];
+
+    const term = searchTerm.toLowerCase();
+
+    return producers.filter((p) => {
+      const name = p?.name?.toLowerCase() || "";
+      const category = p?.category?.toLowerCase() || "";
+      const description = p?.description?.toLowerCase() || "";
+
+      // ✅ Match selected filter
       const matchesFilter =
         selectedFilter === "All" ||
-        p.foodType.toLowerCase().includes(selectedFilter.toLowerCase()) ||
-        p.category.toLowerCase().includes(selectedFilter.toLowerCase());
+        category.includes(selectedFilter.toLowerCase());
 
-      const matchesSearch = p.name
-        .toLowerCase()
-        .includes(searchTerm.toLowerCase());
+      // ✅ Match search term across multiple fields
+      const matchesSearch =
+        name.includes(term) || category.includes(term) || description.includes(term);
 
       return matchesFilter && matchesSearch;
     });
-  }, [providers, selectedFilter, searchTerm]);
+  }, [producers, selectedFilter, searchTerm]);
+
+  // ✅ Loading fallback
+  if (!producers) {
+    return <h1 className="text-center mt-10">Loading...</h1>;
+  }
 
   return (
     <div className="min-h-screen bg-base-200">
@@ -46,7 +58,7 @@ const ClientHomePage = () => {
               Guilford County Eats
             </h1>
             <p className="text-xs text-base-content/60">
-              Welcome, {user?.data?.firstName || "Guest"} — explore local food
+              Welcome, {user?.displayName || "Guest"} — explore local food
               options near you.
             </p>
           </div>
@@ -70,27 +82,27 @@ const ClientHomePage = () => {
         </div>
       </header>
 
-      {/* Featured Section (optional placeholder) */}
+      {/* Featured Section */}
       <section className="px-4 mt-6">
         <h2 className="text-lg font-semibold mb-3 text-base-content">
           Featured in Guilford County
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredProviders.slice(0, 3).map((p) => (
-            <ProviderCard key={p.id} provider={p} />
+          {filteredProducers.slice(0, 3).map((p) => (
+            <ProducerCard key={ p.producerID} producer={p} />
           ))}
         </div>
       </section>
 
-      {/* All Providers */}
+      {/* All Producers */}
       <section className="px-4 mt-10 pb-10">
         <h2 className="text-lg font-semibold mb-3 text-base-content">
-          All Providers
+          All Producers
         </h2>
-        {filteredProviders.length > 0 ? (
+        {filteredProducers.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredProviders.map((p) => (
-              <ProviderCard key={p.id} provider={p} />
+            {filteredProducers.map((p) => (
+              <ProducerCard key={p.producerID} producer={p} />
             ))}
           </div>
         ) : (

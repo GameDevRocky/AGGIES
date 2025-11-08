@@ -33,7 +33,7 @@ function App() {
           }
         />
         <Route
-          path="/provider/:id"
+          path="/producers/:id"
           element={
             <ProtectedRoute>
               <ProviderDetailsPage />

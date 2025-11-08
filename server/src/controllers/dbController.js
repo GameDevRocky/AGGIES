@@ -111,7 +111,7 @@ export const getProducerInfo = async(req, res) => {
     const producer = (await db.collection('producers').where('producerID', '==', req.body.producerID).get()).docs[0];
     res.status(200).json(
       {
-        producerID: producer.data().pID, 
+        producerID: producer.data().producerID, 
         name: producer.data().name, 
         imgLink: producer.data().imgLink,
         location: producer.data().location,
@@ -132,8 +132,17 @@ export const getProducers = async (req, res) => {
     const producerQuery = (await db.collection('producers').get()).docs;
     const producers = []
     producerQuery.forEach(entry => {
-      producers.push({name: entry.data().name, producerID: entry.data().pID})
+      producers.push(
+       {
+        producerID: entry.data().producerID, 
+        name: entry.data().name, 
+        imgLink: entry.data().imgLink,
+        location: entry.data().location,
+        tags: entry.data().tags,
+        category: entry.data().category
+      })
     });
+    console.log(producers)
     res.status(200).json({ producers: producers });
   } catch (err) {
     console.error("Error in getProducers:", err);
@@ -141,7 +150,7 @@ export const getProducers = async (req, res) => {
   }
 }
 
-export const getProducts = async (req, res) => {
+export const getProdProducts = async (req, res) => {
   const user = req.user; // Extract user info
   if (!user) return res.status(401).json({ error: "Unauthorized" }); // Require authentication
   try {
@@ -151,7 +160,7 @@ export const getProducts = async (req, res) => {
       products.push(
         {
           name: entry.data().name, 
-          producerID: entry.data().pID,
+          producerID: entry.data().producerID,
           productID: entry.data().productID, 
           description: entry.data().description,
           imgLink: entry.data().imgLink
