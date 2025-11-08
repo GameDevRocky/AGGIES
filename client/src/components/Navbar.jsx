@@ -20,7 +20,7 @@ const Navbar = ({ children }) => {
       <input id="my-drawer-2" type="checkbox" className="drawer-toggle" />
       <div className="drawer-content flex flex-col">
         {/* Navbar */}
-        <div className="navbar bg-base-300 shadow-md">
+        <div className="navbar bg-base-200 shadow-md h-18 ">
           {/* Logo */}
           <div className="flex-1 px-2 text-xl flex items-center gap-2 font-bold">
             <PiBowlFoodDuotone size={32} />

@@ -6,11 +6,14 @@ import ProtectedRoute from "./context/ProtectedRoute";
 import ClientHomePage from "./pages/Client";
 import ProviderDetailsPage from "./pages/ProviderDetailsPage";
 import Home from "./pages/HomePage";
+import MainLayout from "./components/MainLayout";
 
 function App() {
   return (
     <Router>
       <Routes>
+        <Route element= {<MainLayout/>} >
+
         <Route path="/" element={<Home />} />
         <Route path="/home" element={<Home />} />
         <Route path="/signup" element={<SignUp />} />
@@ -23,7 +26,7 @@ function App() {
               <Chat />{" "}
             </ProtectedRoute>
           }
-        />
+          />
         <Route
           path="/producers"
           element={
@@ -31,7 +34,7 @@ function App() {
               <ClientHomePage />
             </ProtectedRoute>
           }
-        />
+          />
         <Route
           path="/producers/:id"
           element={
@@ -39,7 +42,8 @@ function App() {
               <ProviderDetailsPage />
             </ProtectedRoute>
           }
-        />
+          />
+          </Route>
       </Routes>
     </Router>
   );

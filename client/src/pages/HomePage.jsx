@@ -8,7 +8,6 @@ const Home = () => {
 
   return (
     <>
-      <Navbar/>
 
 
       <div className="hero min-h-screen bg-base-200 relative justify-end items-end overflow-hidden">
