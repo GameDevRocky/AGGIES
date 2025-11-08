@@ -108,12 +108,15 @@ export const getProducerInfo = async(req, res) => {
   const user = req.user; // Extract user info
   if (!user) return res.status(401).json({ error: "Unauthorized" }); // Require authentication
   try {
-    const producer = (await db.collection('producers').where('pID', '==', req.body.producerID).get()).docs[0];
+    const producer = (await db.collection('producers').where('producerID', '==', req.body.producerID).get()).docs[0];
     res.status(200).json(
       {
         producerID: producer.data().pID, 
         name: producer.data().name, 
-        imgLink: producer.data().imgLink
+        imgLink: producer.data().imgLink,
+        location: producer.data().location,
+        tags: producer.data().tags,
+        category: producer.data().category
       }
     );
   } catch (err) {
@@ -135,6 +138,28 @@ export const getProducers = async (req, res) => {
   } catch (err) {
     console.error("Error in getProducers:", err);
     res.status(500).json({ error: "Failed to get producers" });
+  }
+}
+
+export const getProducts = async (req, res) => {
+  const user = req.user; // Extract user info
+  if (!user) return res.status(401).json({ error: "Unauthorized" }); // Require authentication
+  try {
+    const productQuery = (await db.collection('products').where('producerID', '==', req.body.producerID).get()).docs;
+    const products = []
+    productQuery.forEach(entry => {
+      products.push(
+        {
+          name: entry.data().name, 
+          producerID: entry.data().pID,
+          productID: entry.data().productID, 
+          description: entry.data().description,
+          imgLink: entry.data().imgLink
+        })
+    });
+    res.status(200).json({ products: products });
+  } catch (err) {
+
   }
 }
 
