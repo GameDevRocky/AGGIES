@@ -48,7 +48,7 @@ const ClientHomePage = () => {
     <div className="min-h-screen bg-base-200 relative">
       <ChatBot/>
       {/* Header Section */}
-      <header className="sticky top-18 z-30 bg-base-200 pb-3 shadow-sm">
+      <header className="sticky top-18 z-10 bg-base-200 pb-3 shadow-sm">
         <div className="px-4 pt-3">
           {/* Location & Greeting */}
           <div className="flex flex-col gap-1">

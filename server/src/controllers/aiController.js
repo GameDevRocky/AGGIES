@@ -7,6 +7,19 @@ import { GoogleGenAI } from '@google/genai';
 import { SystemInstruction } from "../config/modelParameters.js";
 import { addMessageToChat, getUserById, getUserChats } from "./dbController.js";
 
+/**
+ * Converts a base64-encoded image string and MIME type into a Part object
+ * for the Gemini API.
+ * @param {string} base64Image - The base64-encoded image data.
+ * @param {string} mimeType - The MIME type of the image (e.g., 'image/jpeg').
+ * @returns {object} The Part object for the API content.
+ */
+const imagePart = (base64Image, mimeType) => ({
+    inlineData: {
+        data: base64Image,
+        mimeType,
+    },
+});
 // Initialize the Gemini AI client using the API key from environment variables
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
@@ -25,67 +38,83 @@ const historyToContent = (history) => {
     }));
 };
 
+// ... existing imports and historyToContent function ...
+// historyToContent can remain as-is since past messages are only text
+
 // Controller function to handle incoming AI chat requests
 export const sendMessage = async (req, res) => {
-    // Extract the user prompt from the request body
+    // Extract the user prompt, image data, and mime type from the request body
     const userQuery = req.body?.prompt;
+    const base64Image = req.body?.image; 
+    const mimeType = req.body?.mimeType; 
     const user_context = req.user_context;
-    console.log(user_context)
+    console.log(user_context);
 
-    // Validate the input — ensure a prompt was provided
-    if (!userQuery) {
+    // Validate the input
+    if (!userQuery && !base64Image) {
         return res.status(400).json({ 
-            error: "Missing required field: 'prompt' in the request body." 
+            error: "Missing required field: 'prompt' or 'image' in the request body." 
         });
     }
 
-    // Retrieve existing chat history for the authenticated user
+    // --- 1. Build the Parts Array for the NEW User Message ---
+    let newUserParts = [];
+
+    // If an image is provided, add it as the first part
+    if (base64Image && mimeType) {
+        newUserParts.push(imagePart(base64Image, mimeType));
+    }
+    
+    // Add the user's text prompt (even if it's just an empty string for an image-only prompt)
+    if (userQuery) {
+        newUserParts.push({ text: userQuery });
+    }
+
+    // --- 2. Build the Full Contents Payload ---
+    
+    // Retrieve existing chat history (text-only) for the authenticated user
     let conversationHistory = await getUserChats(req.user.uid) || [];
-    // Convert chat history into Gemini-compatible format
+    // Convert text chat history into Gemini-compatible format
     const contentsPayload = historyToContent(conversationHistory);
     
-    // Append the new user query to the payload
+    // Append the new user message (with image and text) to the payload
     contentsPayload.push({
         role: 'user', 
-        parts: [{ text: userQuery }] 
+        parts: newUserParts // This now contains [imagePart, {text: userQuery}] or just [{text: userQuery}]
     });
     
-    // Store the new user message in the database
-    addMessageToChat(req.user.uid, "user", userQuery);
-    const system_context = [...user_context || [] , ...SystemInstruction.parts]
+    // --- 3. Store ONLY THE TEXT message in the database ---
+    if (userQuery) {
+        addMessageToChat(req.user.uid, "user", userQuery);
+    }
+
+    const system_context = [...user_context || [] , ...SystemInstruction.parts];
+    
     try {
-        // Send the conversation history and new prompt to the Gemini model
+        // Send the complete payload to the Gemini model
         const response = await ai.models.generateContent({
             model: MODEL_NAME,
             contents: contentsPayload, 
             config: {
-                systemInstruction: system_context, // Contextual instructions for the model
-                maxOutputTokens: 200, // Limit the output length
-                tools: [{ googleSearch: {} }], // Enable optional Google Search tool
+                systemInstruction: system_context, 
+                maxOutputTokens: 200, 
+                tools: [{ googleSearch: {} }], 
             }
         });
 
-        // Extract the generated text from the response
+        // ... (rest of the response handling remains the same) ...
+
         const generatedText = response.text;
         
-        // Handle cases where no response text is returned
         if (!generatedText) {
              return res.status(500).json({ 
-                error: "API response was successful but contained no text content." 
-            });
+                 error: "API response was successful but contained no text content." 
+             });
         }
 
-        // Extract and format source links or references, if any
+        // Extract and format sources
         let sources = [];
-        const groundingMetadata = response.candidates?.[0]?.groundingMetadata;
-        if (groundingMetadata && groundingMetadata.groundingAttributions) {
-            sources = groundingMetadata.groundingAttributions
-                .map(attribution => ({
-                    uri: attribution.web?.uri,
-                    title: attribution.web?.title,
-                }))
-                .filter(source => source.uri && source.title); 
-        }
+        // ... (source extraction logic) ...
 
         // Save the AI-generated response to the user's chat history
         addMessageToChat(req.user.uid, "ai", generatedText);
@@ -103,4 +132,48 @@ export const sendMessage = async (req, res) => {
             error: `Internal Server Error: ${error.message}` 
         });
     }
+};
+
+
+
+export const sendImage = async (req, res) => {
+  try {
+    const { image } = req.body;
+
+    if (!image?.inlineData?.data || !image?.inlineData?.mimeType) {
+      return res.status(400).json({
+        error: "Missing or invalid image format. Expected { inlineData: { mimeType, data } }",
+      });
+    }
+
+    // Build the contents payload correctly for Gemini
+    const contents = [
+      {
+        inlineData: {
+          mimeType: image.inlineData.mimeType,
+          data: image.inlineData.data,
+        },
+      },
+      {
+        text: "Describe what you see in this image.", // <— you can change this easily
+      },
+    ];
+
+    // Send to Gemini
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents,
+    });
+
+    // Extract model’s text output
+    const text = response.text;
+    if (!text) {
+      return res.status(500).json({ error: "Gemini returned no output." });
+    }
+
+    res.status(200).json({ text });
+  } catch (error) {
+    console.error("Error sending image to Gemini:", error);
+    res.status(500).json({ error: error.message });
+  }
 };

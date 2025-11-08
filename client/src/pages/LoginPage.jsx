@@ -48,7 +48,7 @@ const Login = () => {
         }
       );
 
-      nav("/chat");
+      nav("/producers");
     } catch (err) {
       console.error(err);
       if (err.code === "auth/invalid-email") {
@@ -85,7 +85,7 @@ const Login = () => {
         }
       );
 
-      nav("/chat");
+      nav("/producers");
     } catch (err) {
       console.error(err);
       setError(err.message || "Google login failed");

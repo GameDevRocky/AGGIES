@@ -24,7 +24,7 @@ const Home = () => {
 
         {/* Hero Content */}
         <div className="hero-overlay bg-base-300/5 bg-opacity-30"></div>
-        <div className="hero-content text-center relative z-10 bg-gradient-to-t from-black ">
+        <div className="hero-content text-center relative z-10 bg-linear-to-t from-black ">
           <div className="max-w-xl">
             <h1 className="text-5xl font-extrabold text-neutral-content drop-shadow-lg">
               Ending Food Insecurity, One Meal at a Time

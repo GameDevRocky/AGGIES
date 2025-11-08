@@ -4,7 +4,7 @@ import { createContext, useContext, useState, useEffect } from "react";
 import axios from "axios";
 // Import authentication context to access current user and user update function
 import { useAuth } from "../context/AuthContext";
-
+import { convertImage } from "../utils";
 // Custom hook to handle chat functionality
 export const useChat = () => {
   const [loading, setLoading] = useState(false); // Tracks whether a chat operation is in progress
@@ -49,7 +49,7 @@ export const useChat = () => {
   };
 
   // Function to send a message and receive an AI response
-  const sendMessage = async (message) => {
+  const sendMessage = async (message, image) => {
     if (!user) {
       console.error("No logged-in user");
       return;
@@ -64,7 +64,7 @@ export const useChat = () => {
       // Send the user's message to AI endpoint
       const res = await axios.post(
         `${import.meta.env.VITE_API_BASE}/api/ai/chat`,
-        { prompt: message},
+        { prompt: message, image : image, mimeType : "image/png"},
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
@@ -79,6 +79,50 @@ export const useChat = () => {
       setLoading(false);
     }
   };
+
+
+// Inside your useChat hook, add this function:
+const sendImage = async (imageFile) => {
+  if (!user) {
+    console.error("No logged-in user");
+    return;
+  }
+
+  if (!imageFile) {
+    console.error("No image provided");
+    return;
+  }
+
+  const token = await user.getIdToken();
+  setLoading(true);
+
+  try {
+    // Convert the image for Gemini API
+    const converted = await convertImage(imageFile);
+
+    // Add user's image message to local chat
+    const user_chat = { role: "user", image: URL.createObjectURL(imageFile) };
+    setChats((prevChats) => [...(prevChats || []), user_chat]);
+
+    // Send the image to backend
+    const res = await axios.post(
+      `${import.meta.env.VITE_API_BASE}/api/ai/image-upload`,
+      { image: converted },
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+
+    // Add AI response to local chat
+    const ai_chat = { role: "ai", text: res.data.text };
+    setChats((prevChats) => [...(prevChats || []), ai_chat]);
+
+    return res.data;
+  } catch (err) {
+    console.error("Error sending image:", err);
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   // Function to initialize a default AI greeting
   const startConversation = () => {
@@ -126,6 +170,8 @@ export const useChat = () => {
     }
   };
 
+
+
   // Return chat functions and state for use in components
-  return { startConversation, sendMessage, loading, chats, clearChats, loadChats };
+  return { startConversation, sendMessage,sendImage, loading, chats, clearChats, loadChats };
 };
