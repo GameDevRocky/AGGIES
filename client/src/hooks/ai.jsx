@@ -20,18 +20,7 @@ export const useChat = () => {
     const token = await user.getIdToken(); // Get Firebase auth token
     setLoading(true);
 
-    const test = await axios.post(
-        `${import.meta.env.VITE_API_BASE}/api/db/setuseranswers`, 
-        { answers: [
-          {"What is your favorite food?": "hell yeah"}, 
-          {"What is your favorite restaurant?": "hell nah"}, 
-          {"What do you like to cook?": "whatchu lookin like"}, 
-          {"Dream food to try?": "ngl fuck u twin"}, 
-          {"Are you trying to eay healthier?": "im aight gang"}
-        ] },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-    console.log(test);
+
 
     try {
       // Request user's chat history from the backend

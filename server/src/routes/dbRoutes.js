@@ -8,6 +8,6 @@ router.post("/clear", authenticateUser, clear);
 router.post("/getuserdata", authenticateUser, getUserRoute);
 router.post("/getproducerinfo", authenticateUser, getProducerInfo);
 router.post("/getproducers", authenticateUser, getProducers);
-router.post("/setuseranswers", authenticateUser, setUserAnswers)
+router.post("/setuseranswers", authenticateUser, setUserAnswers);
 
 export default router;
