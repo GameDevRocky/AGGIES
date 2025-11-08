@@ -11,6 +11,33 @@ export const useChat = () => {
   const { user, user_context } = useAuth(); // Get the authenticated user and updater from context
   const [chats, setChats] = useState([]); // Store chat history locally
 
+  const getRecommendations = async () => {
+    if (!user) {
+      console.error("no logged in user when loading chats");
+      return;
+    }
+    const token = await user.getIdToken(); // Get Firebase auth token
+    setLoading(true);
+
+    try {
+      // Request user's chat history from the backend
+      const res = await axios.post(
+        `${import.meta.env.VITE_API_BASE}/api/ai/recommendations`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      console.log(res)
+
+      return res.data;
+    } catch (err) {
+      // Log any errors during fetch and initialize a conversation
+      console.error("Error loading chats:", err);
+    } finally {
+      setLoading(false);
+    }
+
+  }
+
   // Function to load chat history from the backend
   const loadChats = async () => {
     if (!user) {
@@ -173,5 +200,5 @@ const sendImage = async (imageFile) => {
 
 
   // Return chat functions and state for use in components
-  return { startConversation, sendMessage,sendImage, loading, chats, clearChats, loadChats };
+  return { startConversation, sendMessage,sendImage, getRecommendations, loading, chats, clearChats, loadChats };
 };

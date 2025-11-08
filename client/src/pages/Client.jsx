@@ -4,6 +4,7 @@ import FilterBar from "../components/FilterBar";
 import { useAuth } from "../context/AuthContext";
 import { FaSearch, FaMapMarkerAlt } from "react-icons/fa";
 import { useDB } from "../hooks/db";
+import { useChat } from "../hooks/ai";
 import ChatBot from "../components/ChatBot";
 
 const ClientHomePage = () => {
@@ -11,6 +12,14 @@ const ClientHomePage = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const { user } = useAuth();
   const { producers } = useDB();
+  const { getRecommendations } = useChat();
+
+  useEffect(() => {
+    const helper = async () => {
+      await getRecommendations();
+    };
+    helper();
+  }, [])
 
   useEffect(() => {
     console.log("Loaded producers:", producers);
