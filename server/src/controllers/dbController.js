@@ -141,7 +141,7 @@ export const getProducers = async (req, res) => {
   }
 }
 
-export const getProducts = async (req, res) => {
+export const getProdProducts = async (req, res) => {
   const user = req.user; // Extract user info
   if (!user) return res.status(401).json({ error: "Unauthorized" }); // Require authentication
   try {
