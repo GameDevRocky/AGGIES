@@ -203,8 +203,8 @@ export const getEvents = async (req, res) => {
           imgLink: entry.data().imgLink,
         }
       )
-      res.status(200).json({ events: events });
     });
+    res.status(200).json({ events: events });
   } catch (err) {
     console.error("Error in getEvents:", err);
     res.status(500).json({ error: `Failed to get events` });
