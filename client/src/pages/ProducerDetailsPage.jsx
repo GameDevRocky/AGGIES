@@ -1,6 +1,6 @@
 // src/pages/ProducerDetailsPage.jsx
 import { useParams, useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { FaArrowLeft, FaStar, FaMapMarkerAlt } from "react-icons/fa";
 import { useDB } from "../hooks/db";
 
@@ -19,6 +19,8 @@ export default function ProducerDetailsPage() {
   if (loading) return <p className="text-center mt-20">Loading...</p>;
 
   if (!producer) return <p className="text-center mt-20">Producer not found.</p>;
+
+  console.log(producer)
 
   return (
     <div className="min-h-screen bg-base-200">
@@ -79,7 +81,7 @@ export default function ProducerDetailsPage() {
           <div className="space-y-4">
             {products.map((item) => (
               <div
-                key={item.id}
+                key={item.productID}
                 className="flex justify-between items-center bg-base-100 p-3 rounded-xl shadow-sm hover:shadow-md transition"
               >
                 <div className="flex-1 pr-4">

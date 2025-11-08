@@ -1,31 +1,19 @@
-import { useState, useEffect, useMemo } from "react";
-import eventsData from "../data/events.json";
+import { useState, useMemo } from "react";
 import { FaSearch, FaMapMarkerAlt, FaCalendarAlt, FaUtensils } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
+import { useDB } from "../hooks/db";
 
 export default function EventsPage() {
-  const [events, setEvents] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const navigate = useNavigate();
-
-  useEffect(() => {
-    // Only show free food–related events
-    const filtered = eventsData.filter(
-      (e) =>
-        e.category.toLowerCase().includes("food") ||
-        e.title.toLowerCase().includes("food") ||
-        e.description.toLowerCase().includes("meal") ||
-        e.description.toLowerCase().includes("giveaway")
-    );
-    setEvents(filtered);
-  }, []);
+  const { events } = useDB();
 
   const filteredEvents = useMemo(() => {
     return events.filter((e) => {
       const matchesCategory =
         selectedCategory === "All" || e.category === selectedCategory;
-      const matchesSearch = e.title
+      const matchesSearch = e.name
         .toLowerCase()
         .includes(searchTerm.toLowerCase());
       return matchesCategory && matchesSearch;
@@ -39,6 +27,10 @@ export default function EventsPage() {
     { name: "Community Meals", icon: "🍽️" },
     { name: "Nutrition Workshops", icon: "🥦" },
   ];
+
+  function formatEventDate(date) {
+    return `${new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'short', day: 'numeric' }).format(date)} • ${new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }).format(date)}`;
+  }
 
   return (
     <div className="min-h-screen bg-base-100">
@@ -121,14 +113,14 @@ export default function EventsPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {filteredEvents.map((ev) => (
               <div
-                key={ev.id}
-                onClick={() => navigate(`/events/${ev.id}`)}
+                key={ev.eventID}
+                onClick={() => navigate(`/events/${ev.eventID}`)}
                 className="bg-base-100 border border-base-300 hover:shadow-xl rounded-2xl overflow-hidden cursor-pointer transition"
               >
                 <div className="relative w-full h-44 overflow-hidden">
                   <img
-                    src={ev.image}
-                    alt={ev.title}
+                    src={ev.imgLink}
+                    alt={ev.name}
                     className="w-full h-full object-cover hover:scale-105 transition-transform"
                   />
                   <span className="absolute top-3 left-3 bg-success text-white text-xs px-3 py-1 rounded-full">
@@ -138,11 +130,11 @@ export default function EventsPage() {
 
                 <div className="p-4">
                   <h3 className="font-semibold text-lg line-clamp-2">
-                    {ev.title}
+                    {ev.name}
                   </h3>
                   <p className="text-sm text-base-content/70 mt-1">
                     <FaCalendarAlt className="inline mr-1 text-primary" />
-                    {ev.dateLabel || ev.date}
+                    {" "+formatEventDate(new Date(ev.date))}
                   </p>
                   <p className="text-sm text-base-content/70 flex items-center mt-1">
                     <FaMapMarkerAlt className="mr-2 text-primary" />

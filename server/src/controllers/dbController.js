@@ -184,3 +184,29 @@ export const setUserAnswers = async (req, res) => {
     res.status(500).json({ error: `Failed to set answers of userID: ${user.uid}` });
   }
 }
+
+export const getEvents = async (req, res) => {
+  const user = req.user;
+  if(!user) return res.status(401).json({ error: "Unauthorized" }); // Require authentication
+  try {
+    const eventQuery = (await db.collection('events').get()).docs;
+    const events = []
+    eventQuery.forEach(entry => {
+      events.push(
+        {
+          name: entry.data().name, 
+          eventID: entry.data().eventID,
+          date: entry.data().date.toDate(),
+          location: entry.data().location,
+          description: entry.data().description,
+          category: entry.data().category,
+          imgLink: entry.data().imgLink,
+        }
+      )
+      res.status(200).json({ events: events });
+    });
+  } catch (err) {
+    console.error("Error in getEvents:", err);
+    res.status(500).json({ error: `Failed to get events` });
+  }
+}
