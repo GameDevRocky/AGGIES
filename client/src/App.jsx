@@ -17,12 +17,13 @@ function App() {
         {/* Routes with Main Layout */}
         <Route element={<MainLayout />}>
           <Route path="/" element={<Home />} />
+          <Route path="*" element={<Home />} />
           <Route path="/home" element={<Home />} />
           <Route path="/signup" element={<SignUp />} />
           <Route path="/login" element={<Login />} />
           <Route path="/chat" element={<ProtectedRoute> <Chat /> </ProtectedRoute>}/>
           <Route path="/producers" element={<ProtectedRoute> <ClientHomePage /></ProtectedRoute>}/>
-          <Route path="/producers/:id" element={ <ProtectedRoute> <ProducerDetailsPage /> </ProtectedRoute>}/>
+          <Route path="/producer/:id" element={ <ProtectedRoute> <ProducerDetailsPage /> </ProtectedRoute>}/>
           <Route path="/events" element={ <ProtectedRoute> <EventsPage /> </ProtectedRoute> }/>
           <Route path="/events/:id" element={ <ProtectedRoute> <EventDetailsPage /> </ProtectedRoute> } />
         </Route>
