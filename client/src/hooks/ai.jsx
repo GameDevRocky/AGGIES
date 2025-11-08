@@ -20,12 +20,7 @@ export const useChat = () => {
     const token = await user.getIdToken(); // Get Firebase auth token
     setLoading(true);
 
-    const test = await axios.post(
-        `${import.meta.env.VITE_API_BASE}/api/db/getproducts`, 
-        { producerID: "16587d39-6e36-4e42-8d07-038d068e6dd3" },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-    console.log(test);
+
 
     try {
       // Request user's chat history from the backend
