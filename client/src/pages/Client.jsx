@@ -1,16 +1,26 @@
 // src/pages/ClientHomePage.jsx
 import { useState, useEffect, useMemo } from "react";
-import ProviderCard from "../components/ProviderCard";
-import FilterBar from "../components/FilterBar";
-import providersData from "../data/providers.json";
+import ProducerCard from "../components/ProducerCard.jsx";
+import FilterBar from "../components/FilterBar.jsx";
+import providersData from "../data/Providers.json";
 import { useAuth } from "../context/AuthContext";
 import { FaSearch, FaMapMarkerAlt } from "react-icons/fa";
+import { useChat } from "../hooks/ai"
 
 const ClientHomePage = () => {
   const [providers, setProviders] = useState([]);
   const [selectedFilter, setSelectedFilter] = useState("All");
   const [searchTerm, setSearchTerm] = useState("");
   const { user } = useAuth();
+  const { getRecommendations } = useChat();
+
+  useEffect(() => {
+    const helper = async () => {
+      await getRecommendations();
+    };
+    helper();
+  }, [])
+  
 
   useEffect(() => {
     setProviders(providersData);
@@ -77,7 +87,7 @@ const ClientHomePage = () => {
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredProviders.slice(0, 3).map((p) => (
-            <ProviderCard key={p.id} provider={p} />
+            <ProducerCard key={p.id} provider={p} />
           ))}
         </div>
       </section>
@@ -90,7 +100,7 @@ const ClientHomePage = () => {
         {filteredProviders.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredProviders.map((p) => (
-              <ProviderCard key={p.id} provider={p} />
+              <ProducerCard key={p.id} provider={p} />
             ))}
           </div>
         ) : (

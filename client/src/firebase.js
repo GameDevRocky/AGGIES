@@ -2,7 +2,7 @@
 import { initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider } from "firebase/auth";
 import { getAnalytics } from "firebase/analytics";
-import { getFirestore } from "firebase/firestore"; // <-- ADD THIS LINE
+import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -18,8 +18,21 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 
 // Initialize services
-export const auth = getAuth(app);                
+export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
-export const analytics = getAnalytics(app);
-export const db = getFirestore(app); // <-- ADD THIS LINE
+
+// Export Firestore database instance for use across the app
+export const db = getFirestore(app);
+
+// Analytics may throw or be unavailable in non-browser environments
+let analytics = null;
+try {
+  // getAnalytics only works in browsers and may throw during SSR or tests
+  analytics = getAnalytics(app);
+} catch (e) {
+  // Fail silently — analytics is optional
+  analytics = null;
+}
+
+export { analytics };
 export default app;

@@ -1,7 +1,7 @@
 // src/pages/ProviderDetailsPage.jsx
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-import providersData from "../data/providers.json";
+import providersData from "../data/Providers.json";
 import productsData from "../data/products.json"; // optional
 import { FaArrowLeft, FaStar, FaMapMarkerAlt } from "react-icons/fa";
 
@@ -19,7 +19,7 @@ export default function ProviderDetailsPage() {
 
   if (!provider)
     return <p className="text-center mt-20">Provider not found.</p>;
-
+` `
   return (
     <div className="min-h-screen bg-base-200">
       {/* --- Top Section --- */}

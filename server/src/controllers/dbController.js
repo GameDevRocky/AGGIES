@@ -1,5 +1,6 @@
 // Import Firestore database instance from Firebase Admin configuration
 import { db } from "../config/firebaseAdmin.js";
+import { getSmartRecommendations as serviceGetSmartRecommendations } from "../services/recommendationService.js";
 
 // Create a new user document in Firestore using the UID as the document ID
 export const createUser = async ({ uid, firstName, lastName, email }) => {
@@ -102,3 +103,173 @@ export const getUserByEmail = async (email) => {
   const doc = snapshot.docs[0]; // Get first matching document
   return { id: doc.id, ...doc.data() }; // Return user data with ID
 };
+
+
+export const getProducerInfo = async(req, res) => {
+  const user = req.user; // Extract user info
+  if (!user) return res.status(401).json({ error: "Unauthorized" }); // Require authentication
+  try {
+    const producer = (await db.collection('producers').where('producerID', '==', req.body.producerID).get()).docs[0];
+    res.status(200).json(
+      {
+        producerID: producer.data().producerID, 
+        name: producer.data().name, 
+        imgLink: producer.data().imgLink,
+        location: producer.data().location,
+        tags: producer.data().tags,
+        category: producer.data().category
+      }
+    );
+  } catch (err) {
+    console.error("Error in getProducerInfo:", err);
+    res.status(500).json({ error: "Failed to get producer info" });
+  }
+}
+
+export const getProducers = async (req, res) => {
+  const user = req.user; // Extract user info
+  if (!user) return res.status(401).json({ error: "Unauthorized" }); // Require authentication
+  try {
+    const producerQuery = (await db.collection('producers').get()).docs;
+    const producers = []
+    producerQuery.forEach(entry => {
+      producers.push(
+       {
+        producerID: entry.data().producerID, 
+        name: entry.data().name, 
+        imgLink: entry.data().imgLink,
+        location: entry.data().location,
+        tags: entry.data().tags,
+        category: entry.data().category
+      })
+    });
+    console.log(producers)
+    res.status(200).json({ producers: producers });
+  } catch (err) {
+    console.error("Error in getProducers:", err);
+    res.status(500).json({ error: "Failed to get producers" });
+  }
+}
+
+export const getProdProducts = async (req, res) => {
+  const user = req.user; // Extract user info
+  if (!user) return res.status(401).json({ error: "Unauthorized" }); // Require authentication
+  try {
+    const productQuery = (await db.collection('products').where('producerID', '==', req.body.producerID).get()).docs;
+    const products = []
+    productQuery.forEach(entry => {
+      products.push(
+        {
+          name: entry.data().name, 
+          producerID: entry.data().producerID,
+          productID: entry.data().productID, 
+          description: entry.data().description,
+          imgLink: entry.data().imgLink
+        })
+    });
+    res.status(200).json({ products: products });
+  } catch (err) {
+
+  }
+}
+
+// Return the latest saved answers for a given userId (or the authenticated user)
+export const getUserAnswers = async (req, res) => {
+  try {
+    const suppliedUserId = req.body?.userId;
+    const effectiveUserId = req.user?.uid || suppliedUserId;
+
+    if (!effectiveUserId) return res.status(400).json({ error: 'userId required' });
+
+    const snapshot = await db.collection('user_answers')
+      .where('userId', '==', effectiveUserId)
+      .orderBy('timestamp', 'desc')
+      .limit(1)
+      .get();
+
+    if (snapshot.empty) return res.status(200).json({ answers: null });
+
+    const doc = snapshot.docs[0];
+    return res.status(200).json({ id: doc.id, answers: doc.data() });
+  } catch (err) {
+    console.error('Error in getUserAnswers:', err);
+    return res.status(500).json({ error: 'Failed to get user answers' });
+  }
+}
+
+export const setUserAnswers = async (req, res) => {
+  try {
+    // Allow unauthenticated saves by accepting a supplied userId in the body
+    // or by generating an anon session id. This lets the client persist
+    // questionnaire answers without requiring Firebase auth.
+    const suppliedUserId = req.body?.userId;
+    const effectiveUserId = req.user?.uid || suppliedUserId || `anon-${Date.now()}`;
+
+    const payload = {
+      userId: effectiveUserId,
+      answers: req.body.answers || {},
+      timestamp: new Date()
+    };
+
+    const docRef = await db.collection('user_answers').add(payload);
+    return res.status(200).json({ success: true, id: docRef.id, userId: effectiveUserId });
+  } catch (err) {
+    console.error("Error in setUserAnswers:", err);
+    return res.status(500).json({ error: "Failed to set user answers" });
+  }
+}
+
+// Controller: get smart recommendations (RAG flow)
+export const getSmartRecommendations = async (req, res) => {
+  // Allow this endpoint to be called without formal auth for a one-time recommendation flow.
+  // Prefer authenticated user (req.user) but fall back to a supplied userId or a generated anon session id.
+  const user = req.user;
+  const suppliedUserId = req.body?.userId;
+  const effectiveUserId = user?.uid || suppliedUserId || `anon-${Date.now()}`;
+
+  try {
+    // Determine answers: prefer explicit answers in the request body, else load latest stored answers for the effective user
+    let answers = req.body?.answers || null;
+
+    if (!answers) {
+      const answersSnapshot = await db.collection('user_answers')
+        .where('userId', '==', effectiveUserId)
+        .orderBy('timestamp', 'desc')
+        .limit(1)
+        .get();
+
+      if (!answersSnapshot.empty) {
+        answers = answersSnapshot.docs[0].data();
+      }
+    }
+
+    // Allow client to request mock mode via body.mock (boolean); otherwise service decides based on env
+    const mock = typeof req.body?.mock === 'boolean' ? req.body.mock : undefined;
+
+    // Accept optional simple context fields from client for Gemini: restaurant & dietaryRestrictions
+    // Fallback to values found in the stored answers if present
+    const restaurant = req.body?.restaurant || answers?.restaurant || answers?.service || '';
+    const dietaryRestrictions = req.body?.dietaryRestrictions || answers?.dietary || answers?.dietaryRestrictions || '';
+
+    const providers = await serviceGetSmartRecommendations({ userId: effectiveUserId, answers: answers || {}, mock, restaurant, dietaryRestrictions });
+
+    // Save the recommendation result once — this lets you feed results back into Firestore for later model training or inspection
+    try {
+      await db.collection('recommendation_results').add({
+        userId: effectiveUserId,
+        timestamp: new Date(),
+        input: { answers: answers || {}, restaurant, dietaryRestrictions },
+        providers
+      });
+    } catch (e) {
+      console.warn('Failed to persist recommendation_results:', e?.message || e);
+    }
+
+    return res.status(200).json({ providers, userId: effectiveUserId });
+  } catch (err) {
+    console.error('Error in getSmartRecommendations:', err);
+    return res.status(500).json({ error: 'Failed to get recommendations' });
+  }
+};
+
+
