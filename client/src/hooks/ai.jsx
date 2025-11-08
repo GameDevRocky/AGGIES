@@ -20,6 +20,8 @@ export const useChat = () => {
     const token = await user.getIdToken(); // Get Firebase auth token
     setLoading(true);
 
+
+
     try {
       // Request user's chat history from the backend
       const res = await axios.post(

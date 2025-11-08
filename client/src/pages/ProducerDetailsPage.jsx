@@ -1,32 +1,32 @@
-// src/pages/ProviderDetailsPage.jsx
+// src/pages/ProducerDetailsPage.jsx
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-import providersData from "../data/providers.json";
-import productsData from "../data/products.json"; // optional
 import { FaArrowLeft, FaStar, FaMapMarkerAlt } from "react-icons/fa";
+import { useDB } from "../hooks/db";
 
-export default function ProviderDetailsPage() {
+export default function ProducerDetailsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [provider, setProvider] = useState(null);
-  const [products, setProducts] = useState([]);
+  const { producer, producers, products, loading, setProducer } = useDB();
 
   useEffect(() => {
-    const found = providersData.find((p) => p.id === Number(id));
-    setProvider(found);
-    setProducts(productsData.filter((item) => item.providerId === Number(id)));
-  }, [id]);
+    if (loading || producers.length === 0) return;
+    
+    const prod = producers.find(p => {return p.producerID === id});
+    setProducer(prod);
+  }, [producers]);
 
-  if (!provider)
-    return <p className="text-center mt-20">Provider not found.</p>;
+  if (loading) return <p className="text-center mt-20">Loading...</p>;
+
+  if (!producer) return <p className="text-center mt-20">Producer not found.</p>;
 
   return (
     <div className="min-h-screen bg-base-200">
       {/* --- Top Section --- */}
       <div className="relative w-full h-60 md:h-72">
         <img
-          src={provider.image}
-          alt={provider.name}
+          src={producer.imgLink}
+          alt={producer.name}
           className="object-cover w-full h-full"
         />
 
@@ -43,16 +43,16 @@ export default function ProviderDetailsPage() {
 
       {/* --- Info Section --- */}
       <div className="bg-base-100 p-4 rounded-t-3xl -mt-5 relative z-10 shadow-md">
-        <h1 className="text-xl font-bold">{provider.name}</h1>
+        <h1 className="text-xl font-bold">{producer.name}</h1>
 
         <div className="flex items-center text-sm text-base-content/70 mt-1">
           <FaStar className="text-yellow-400 mr-1" /> 4.6
-          <span className="mx-1">•</span> {provider.category}
+          <span className="mx-1">•</span> {producer.category}
         </div>
 
         <div className="flex items-center text-sm text-base-content/70 mt-1">
           <FaMapMarkerAlt className="text-primary mr-1" />
-          {provider.location}
+          {producer.location}
         </div>
 
         {/* Google Maps Embed */}
@@ -65,7 +65,7 @@ export default function ProviderDetailsPage() {
             allowFullScreen
             style={{ border: 0 }}
             src={`https://www.google.com/maps?q=${encodeURIComponent(
-              provider.location
+              producer.location
             )}&output=embed`}
           ></iframe>
         </div>
@@ -94,7 +94,7 @@ export default function ProviderDetailsPage() {
                   )}
                 </div>
                 <img
-                  src={item.image}
+                  src={item.imgLink}
                   alt={item.name}
                   className="w-20 h-20 rounded-lg object-cover"
                 />
