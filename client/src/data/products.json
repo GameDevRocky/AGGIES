@@ -1,0 +1,172 @@
+[
+  {
+    "id": 1,
+    "providerId": 1,
+    "name": "Fresh Apple Basket",
+    "description": "Locally grown apples and oranges for community pickup.",
+    "image": "/images/image.png",
+    "promo": "Buy 1, Get 1 Free"
+  },
+  {
+    "id": 2,
+    "providerId": 1,
+    "name": "Organic Lettuce",
+    "description": "Crisp, locally harvested lettuce from nearby farms.",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 3,
+    "providerId": 2,
+    "name": "Bulk Rice Pack",
+    "description": "25 lbs of white rice available for community distribution.",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 4,
+    "providerId": 2,
+    "name": "Canned Goods Variety",
+    "description": "Canned beans, corn, and soup for meal support programs.",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 5,
+    "providerId": 3,
+    "name": "Hot Lunch Meal",
+    "description": "Prepared warm meals served daily to individuals in need.",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 6,
+    "providerId": 3,
+    "name": "Family Meal Box",
+    "description": "Box of groceries for a family of four, available weekly.",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 7,
+    "providerId": 4,
+    "name": "Farm Fresh Salad Bowl",
+    "description": "Healthy mixed greens with vinaigrette dressing.",
+    "image": "/images/image.png",
+    "promo": "$5 off $20+"
+  },
+  {
+    "id": 8,
+    "providerId": 4,
+    "name": "Seasonal Fruit Smoothie",
+    "description": "Made with organic berries and local yogurt.",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 9,
+    "providerId": 5,
+    "name": "Family Pantry Pack",
+    "description": "Essential grocery kit with rice, beans, and cereal.",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 10,
+    "providerId": 5,
+    "name": "Children’s Snack Bag",
+    "description": "Snack bag with fruit cups, granola bars, and juice boxes.",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 11,
+    "providerId": 6,
+    "name": "Community Dinner Plate",
+    "description": "Weekly community dinner served fresh on Fridays.",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 12,
+    "providerId": 6,
+    "name": "Soup & Bread Combo",
+    "description": "Hot soup with fresh baked bread — available daily.",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 13,
+    "providerId": 7,
+    "name": "Organic Veggie Bundle",
+    "description": "Fresh kale, spinach, tomatoes, and bell peppers.",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 14,
+    "providerId": 7,
+    "name": "Local Honey Jar",
+    "description": "Pure honey from local beekeepers in Guilford County.",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 15,
+    "providerId": 8,
+    "name": "Organic Milk Carton",
+    "description": "Certified organic 1-gallon milk, hormone-free.",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 16,
+    "providerId": 8,
+    "name": "Whole Grain Bread Loaf",
+    "description": "Freshly baked organic bread from local suppliers.",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 17,
+    "providerId": 9,
+    "name": "Health Starter Box",
+    "description": "Includes fresh fruits and health-focused meal options.",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 18,
+    "providerId": 9,
+    "name": "Fresh Veggie Box",
+    "description": "Pre-packed vegetables for community health clients.",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 19,
+    "providerId": 10,
+    "name": "Warm Chicken Dinner",
+    "description": "Prepared hot meal served to guests daily at noon.",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 20,
+    "providerId": 10,
+    "name": "Breakfast To-Go Pack",
+    "description": "Includes cereal, milk, and a fresh pastry.",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 21,
+    "providerId": 11,
+    "name": "Essential Grocery Pack",
+    "description": "Rice, pasta, beans, and pantry essentials for pickup.",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 22,
+    "providerId": 11,
+    "name": "Discount Produce Box",
+    "description": "Rotating selection of fruits and vegetables at discount.",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 23,
+    "providerId": 12,
+    "name": "Prepared Community Meal",
+    "description": "Hot lunch provided to residents and volunteers.",
+    "image": "/images/image.png"
+  },
+  {
+    "id": 24,
+    "providerId": 12,
+    "name": "Pantry Support Box",
+    "description": "Box of non-perishables for families in transition.",
+    "image": "/images/image.png"
+  }
+]

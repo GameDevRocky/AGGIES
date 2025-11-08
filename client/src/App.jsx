@@ -4,6 +4,8 @@ import Login from "./pages/LoginPage";
 import Chat from "./pages/ChatPage";
 import ProtectedRoute from "./context/ProtectedRoute";
 import ConversationalForm from "./pages/ConversationalForm";
+import ClientHomePage from "./pages/Client";
+import ProviderDetailsPage from "./pages/ProviderDetailsPage";
 
 function App() {
   return (
@@ -16,6 +18,8 @@ function App() {
 
 
           <Route path="/chat" element={ <ProtectedRoute> <Chat/> </ProtectedRoute>}/>
+          <Route path="/home" element={<ProtectedRoute><ClientHomePage /></ProtectedRoute>} />
+          <Route path="/provider/:id" element={<ProtectedRoute><ProviderDetailsPage/></ProtectedRoute>}/>
         </Routes>
       </Router>
   );
