@@ -3,12 +3,14 @@ import SignUp from "./pages/SignupPage";
 import Login from "./pages/LoginPage";
 import Chat from "./pages/ChatPage";
 import ProtectedRoute from "./context/ProtectedRoute";
+import Home from "./pages/HomePage";
 
 function App() {
   return (
       <Router>
         <Routes>
-          <Route path="/" element={<SignUp />} />
+          <Route path="/" element={<Home />} />
+          <Route path="/home" element={<Home />} />
           <Route path="/signup" element={<SignUp />} />
           <Route path="/login" element={<Login />} />
           <Route path="/chat" element={ <ProtectedRoute> <Chat/> </ProtectedRoute>}/>
