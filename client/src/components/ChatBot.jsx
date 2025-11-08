@@ -72,7 +72,7 @@ const ChatBot = () => {
       <AnimatePresence>
         {open && (
           <motion.div
-  className="fixed w-full flex top-18 flex-col z-20 h-[calc(100vh-72px)]"
+  className="fixed w-full flex top-18 flex-col z-20 h-[calc(100vh-72px)] backdrop-blur-sm"
 >
   {/* Tabs */}
   <div className="tabs tabs-lift w-full shrink-0">

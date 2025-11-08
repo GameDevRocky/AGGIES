@@ -8,7 +8,8 @@ const Navbar = ({ children }) => {
 
   const navItems = [
     { name: "Home", path: "/home" },
-    { name: "Browse", path: "/producers" },
+    { name: "Producers", path: "/producers" },
+    { name: "Events", path: "/events" },
   ];
 
   const isActive = (path) => location.pathname === path;

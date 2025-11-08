@@ -49,7 +49,7 @@ export const useChat = () => {
   };
 
   // Function to send a message and receive an AI response
-  const sendMessage = async (message, image) => {
+  const sendMessage = async (message) => {
     if (!user) {
       console.error("No logged-in user");
       return;
@@ -64,7 +64,7 @@ export const useChat = () => {
       // Send the user's message to AI endpoint
       const res = await axios.post(
         `${import.meta.env.VITE_API_BASE}/api/ai/chat`,
-        { prompt: message, image : image, mimeType : "image/png"},
+        { prompt: message},
         { headers: { Authorization: `Bearer ${token}` } }
       );
 

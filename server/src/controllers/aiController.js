@@ -26,112 +26,92 @@ const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 // Define the Gemini model name to be used for text generation
 const MODEL_NAME = 'gemini-2.5-flash-preview-09-2025';
 
-// Convert conversation history into a format the Gemini API expects
 const historyToContent = (history) => {
-    // Filter out any invalid or empty messages
-    const validHistory = history.filter(message => message && message.text && message.text.trim().length > 0);
+  if (!Array.isArray(history)) return [];
 
-    // Map each message to the proper role and structure required by the API
-    return validHistory.map(message => ({
-        role: message.role === 'ai' ? 'model' : 'user', 
-        parts: [{ text: message.text }]
+  return history
+    .filter(
+      (message) =>
+        message &&
+        typeof message.text === "string" &&
+        message.text.trim().length > 0
+    )
+    .map((message) => ({
+      role: message.role === "ai" ? "model" : "user",
+      parts: [{ text: message.text.trim() }],
     }));
 };
+
 
 // ... existing imports and historyToContent function ...
 // historyToContent can remain as-is since past messages are only text
 
 // Controller function to handle incoming AI chat requests
+// Controller function to handle incoming AI chat requests (text-only)
 export const sendMessage = async (req, res) => {
-    // Extract the user prompt, image data, and mime type from the request body
-    const userQuery = req.body?.prompt;
-    const base64Image = req.body?.image; 
-    const mimeType = req.body?.mimeType; 
-    const user_context = req.user_context;
-    console.log(user_context);
+  const userQuery = req.body?.prompt;
+  const user_context = req.user_context;
+  console.log(user_context);
 
-    // Validate the input
-    if (!userQuery && !base64Image) {
-        return res.status(400).json({ 
-            error: "Missing required field: 'prompt' or 'image' in the request body." 
-        });
-    }
-
-    // --- 1. Build the Parts Array for the NEW User Message ---
-    let newUserParts = [];
-
-    // If an image is provided, add it as the first part
-    if (base64Image && mimeType) {
-        newUserParts.push(imagePart(base64Image, mimeType));
-    }
-    
-    // Add the user's text prompt (even if it's just an empty string for an image-only prompt)
-    if (userQuery) {
-        newUserParts.push({ text: userQuery });
-    }
-
-    // --- 2. Build the Full Contents Payload ---
-    
-    // Retrieve existing chat history (text-only) for the authenticated user
-    let conversationHistory = await getUserChats(req.user.uid) || [];
-    // Convert text chat history into Gemini-compatible format
-    const contentsPayload = historyToContent(conversationHistory);
-    
-    // Append the new user message (with image and text) to the payload
-    contentsPayload.push({
-        role: 'user', 
-        parts: newUserParts // This now contains [imagePart, {text: userQuery}] or just [{text: userQuery}]
+  // Validate user input
+  if (!userQuery) {
+    return res.status(400).json({
+      error: "Missing required field: 'prompt' in the request body.",
     });
-    
-    // --- 3. Store ONLY THE TEXT message in the database ---
-    if (userQuery) {
-        addMessageToChat(req.user.uid, "user", userQuery);
+  }
+
+  // Retrieve existing chat history
+  let conversationHistory = await getUserChats(req.user.uid) || [];
+
+  // Convert chat history into Gemini-compatible format
+  const contentsPayload = historyToContent(conversationHistory);
+
+  // Append new user message
+  contentsPayload.push({
+    role: "user",
+    parts: [{ text: userQuery }],
+  });
+
+  // Save user message to database
+  addMessageToChat(req.user.uid, "user", userQuery);
+
+  // Combine user context with system instructions
+  const system_context = [...(user_context || []), ...SystemInstruction.parts];
+
+  try {
+    // Send request to Gemini
+    const response = await ai.models.generateContent({
+      model: MODEL_NAME,
+      contents: contentsPayload,
+      config: {
+        systemInstruction: system_context,
+        maxOutputTokens: 200,
+        tools: [{ googleSearch: {} }],
+      },
+    });
+
+    const generatedText = response.text;
+
+    if (!generatedText) {
+      return res.status(500).json({
+        error: "API response was successful but contained no text content.",
+      });
     }
 
-    const system_context = [...user_context || [] , ...SystemInstruction.parts];
-    
-    try {
-        // Send the complete payload to the Gemini model
-        const response = await ai.models.generateContent({
-            model: MODEL_NAME,
-            contents: contentsPayload, 
-            config: {
-                systemInstruction: system_context, 
-                maxOutputTokens: 200, 
-                tools: [{ googleSearch: {} }], 
-            }
-        });
+    // Save AI response
+    addMessageToChat(req.user.uid, "ai", generatedText);
 
-        // ... (rest of the response handling remains the same) ...
-
-        const generatedText = response.text;
-        
-        if (!generatedText) {
-             return res.status(500).json({ 
-                 error: "API response was successful but contained no text content." 
-             });
-        }
-
-        // Extract and format sources
-        let sources = [];
-        // ... (source extraction logic) ...
-
-        // Save the AI-generated response to the user's chat history
-        addMessageToChat(req.user.uid, "ai", generatedText);
-        
-        // Return the generated text and any related sources to the client
-        return res.status(200).json({ 
-            text: generatedText, 
-            sources: sources 
-        });
-
-    } catch (error) {
-        // Log and return a server error response if the API call fails
-        console.error("Gemini API SDK Error:", error.message);
-        return res.status(500).json({ 
-            error: `Internal Server Error: ${error.message}` 
-        });
-    }
+    // Return AI text output
+    return res.status(200).json({
+      text: generatedText,
+      sources: [],
+    });
+  } catch (error) {
+    console.error("Gemini API SDK Error:", error.message);
+    return res.status(500).json({
+      error: `Internal Server Error: ${error.message}`,
+    });
+  }
 };
 
 

@@ -7,7 +7,7 @@ export default function ProducerCard({ producer }) {
 
   return (
     <div
-      onClick={() => navigate(`/producers/${producer.producerID}`)}
+      onClick={() => navigate(`/producer/${producer.producerID}`)}
       className="cursor-pointer bg-base-100 shadow-md rounded-2xl overflow-hidden hover:shadow-xl transition duration-200"
     >
       <img
